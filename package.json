@@ -42,7 +42,7 @@
     "lint:fix": "biome check --write --error-on-warnings --no-errors-on-unmatched --max-diagnostics=500 ."
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.10",
     "@playwright/test": "1.65.2",
     "@vitest/coverage-v8": "5.1.2",
     "husky": "^9.1.7",
