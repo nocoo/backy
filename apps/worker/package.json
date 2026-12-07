@@ -25,6 +25,6 @@
     "@vitest/coverage-v8": "5.1.2",
     "typescript": "7.0.2",
     "vitest": "5.1.2",
-    "wrangler": "4.168.0"
+    "wrangler": "4.171.0"
   }
 }
