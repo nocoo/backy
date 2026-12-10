@@ -123,12 +123,13 @@ function rewriteHandler(apiOrigin: string) {
       res.headers.forEach((val, header) => {
         responseHeaders[header] = val;
       });
+      const body = res.body ? new Uint8Array(await res.arrayBuffer()) : undefined;
       return {
         response: {
           statusCode: res.status,
           reason: res.statusText,
           headers: responseHeaders,
-          body: res.body,
+          body,
         },
       };
     },
@@ -136,7 +137,6 @@ function rewriteHandler(apiOrigin: string) {
 }
 
 function makeClient(cfg: ReturnType<typeof readConfig>): S3Client {
-  const rewrite = cfg.signEndpoint !== cfg.endpoint;
   return new S3Client({
     region: "auto",
     endpoint: cfg.signEndpoint,
@@ -146,7 +146,16 @@ function makeClient(cfg: ReturnType<typeof readConfig>): S3Client {
       secretAccessKey: cfg.secretAccessKey,
     },
     requestChecksumCalculation: "WHEN_REQUIRED",
-    ...(rewrite && { requestHandler: rewriteHandler(cfg.endpoint) }),
+    requestHandler: rewriteHandler(cfg.endpoint),
+    streamCollector: async (stream: unknown) => {
+      if (ArrayBuffer.isView(stream)) {
+        return new Uint8Array(stream.buffer, stream.byteOffset, stream.byteLength);
+      }
+      if (stream && typeof (stream as ReadableStream).getReader === "function") {
+        return new Uint8Array(await new Response(stream as BodyInit).arrayBuffer());
+      }
+      return new Uint8Array();
+    },
   });
 }
 

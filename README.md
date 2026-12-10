@@ -70,7 +70,7 @@ bun run build
 bun run dev
 ```
 
-Vite 使用 `http://localhost:7017`，将 `/api/*` 转发到 7018 的 Worker。仓库 `apps/worker/wrangler.toml` 的 D1 / R2 均设置了 `remote = true`，默认命令会访问其中的远程资源。先替换成自己的开发数据库、存储桶与 Access 配置；本地 secrets 放在 `apps/worker/.dev.vars`，仓库没有对应模板。完整配置与初始化边界见[开发指南](docs/10-development.md)。
+Vite 使用 `http://localhost:7017`，将 `/api/*` 转发到 7018 的 Worker。仓库 `apps/worker/cloudflare.config.ts` 的 D1 / R2 默认 dev 模式均设置了 `remote: true`，默认命令会访问其中的远程资源。先替换成自己的开发数据库、存储桶与 Access 配置；本地 secrets 放在 `apps/worker/.dev.vars`，仓库没有对应模板。完整配置与初始化边界见[开发指南](docs/10-development.md)。
 
 | 配置                                                                          | 用途                                                  |
 | ----------------------------------------------------------------------------- | ----------------------------------------------------- |
@@ -105,7 +105,7 @@ bunx playwright install chromium
 bun run test:e2e:bdd
 ```
 
-浏览器 runner 先构建网页，同样使用 17018 端口；不要同时运行两个 runner。API 与浏览器测试分别重建 `apps/worker/.wrangler/e2e-api` 和 `apps/worker/.wrangler/e2e-bdd`，由 runner 注入测试身份。这些命令不需要远程 Cloudflare 凭据；真实 Access 登录不在模拟会话的验证范围内。
+浏览器 runner 先构建网页，同样使用 17018 端口；不要同时运行两个 runner。API 与浏览器测试分别重建 `apps/worker/.cloudflare/e2e-api` 和 `apps/worker/.cloudflare/e2e-bdd`，由 runner 注入测试身份。这些命令不需要远程 Cloudflare 凭据；真实 Access 登录不在模拟会话的验证范围内。
 
 ## 技术栈
 

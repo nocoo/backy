@@ -2,7 +2,7 @@
  * L2: API E2E test runner with full server lifecycle.
  *
  * Steps:
- *   1. Clean persist dir + spawn `wrangler dev --local --persist-to` on port 17018
+ *   1. Clean persist dir + spawn `cf dev --mode test` on port 17018 with BACKY_PERSIST_DIR
  *   2. Wait for server ready (poll /api/live)
  *   3. Initialize D1 schema (POST /api/db/init)
  *   4. Verify _test_marker (refuse to run against prod D1)
@@ -24,7 +24,7 @@ import type { Subprocess } from "bun";
 const ROOT = resolve(import.meta.dirname, "..");
 const WORKER_DIR = resolve(ROOT, "apps/worker");
 const E2E_PORT = 17018;
-const PERSIST_DIR = resolve(WORKER_DIR, ".wrangler/e2e-api");
+const PERSIST_DIR = resolve(WORKER_DIR, ".cloudflare/e2e-api");
 const POLL_INTERVAL_MS = 500;
 const MAX_WAIT_MS = 60_000;
 
@@ -38,30 +38,28 @@ function cleanPersistDir(): void {
 }
 
 function spawnDevServer(): Subprocess {
-  console.log(`\nStep 1: Starting wrangler dev --local on port ${E2E_PORT}...`);
+  console.log(`\nStep 1: Starting cf dev --mode test on port ${E2E_PORT}...`);
   cleanPersistDir();
 
   const proc = Bun.spawn(
     [
-      "npx",
-      "wrangler",
+      "bunx",
+      "cf",
       "dev",
-      "--local",
+      "--mode",
+      "test",
+      "--",
+      "--host",
+      "127.0.0.1",
       "--port",
       String(E2E_PORT),
-      `--persist-to=${PERSIST_DIR}`,
-      "--var=ENVIRONMENT:test",
-      "--var=E2E_SKIP_AUTH:true",
-      "--var=R2_ACCESS_KEY_ID:backy-local",
-      "--var=R2_SECRET_ACCESS_KEY:backy-local-secret",
-      "--var=R2_S3_ENDPOINT:http://127.0.0.1:17018/cdn-cgi/local/r2/s3",
-      "--var=R2_S3_SIGN_ENDPOINT:http://backy.hexly.ai/cdn-cgi/local/r2/s3",
+      "--strictPort",
     ],
     {
       cwd: WORKER_DIR,
       env: {
         ...process.env,
-        WRANGLER_LOG: "error",
+        BACKY_PERSIST_DIR: PERSIST_DIR,
         NODE_ENV: "test",
       },
       stdout: "inherit",

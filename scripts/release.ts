@@ -48,7 +48,7 @@ const PROJECT_ROOT = findGitRoot(APP_ROOT);
 const PACKAGE_JSON = pathResolve(PROJECT_ROOT, "package.json");
 const APP_PACKAGE_JSON = pathResolve(APP_ROOT, "package.json");
 const CHANGELOG_MD = pathResolve(PROJECT_ROOT, "CHANGELOG.md");
-const WRANGLER_TOML = pathResolve(PROJECT_ROOT, "apps/worker/wrangler.toml");
+const CLOUDFLARE_CONFIG = pathResolve(PROJECT_ROOT, "apps/worker/cloudflare.config.ts");
 
 // Auto-detect project name from package.json
 function readProjectName(): string {
@@ -363,20 +363,20 @@ function updatePackageJson(newVersion: string): void {
   }
 }
 
-function updateWranglerToml(newVersion: string): void {
-  if (!existsSync(WRANGLER_TOML)) {
-    console.error("❌ wrangler.toml not found at expected path");
+function updateCloudflareConfig(newVersion: string): void {
+  if (!existsSync(CLOUDFLARE_CONFIG)) {
+    console.error("❌ cloudflare.config.ts not found at expected path");
     process.exit(1);
   }
-  const raw = readFileSync(WRANGLER_TOML, "utf-8");
-  const re = /(NEXT_PUBLIC_APP_VERSION\s*=\s*")\d+\.\d+\.\d+(")/;
+  const raw = readFileSync(CLOUDFLARE_CONFIG, "utf-8");
+  const re = /(NEXT_PUBLIC_APP_VERSION:\s*bindings\.text\(")\d+\.\d+\.\d+("\))/;
   const updated = raw.replace(re, `$1${newVersion}$2`);
   if (updated === raw) {
-    console.error("❌ NEXT_PUBLIC_APP_VERSION not found in wrangler.toml");
-    console.error('   Add NEXT_PUBLIC_APP_VERSION = "<version>" to [vars] section');
+    console.error("❌ NEXT_PUBLIC_APP_VERSION not found in cloudflare.config.ts");
+    console.error('   Add NEXT_PUBLIC_APP_VERSION: bindings.text("<version>") to worker.env');
     process.exit(1);
   }
-  writeFileSync(WRANGLER_TOML, updated);
+  writeFileSync(CLOUDFLARE_CONFIG, updated);
 }
 
 // ---------------------------------------------------------------------------
@@ -456,14 +456,14 @@ async function main(): Promise<void> {
 
   if (isDryRun) {
     console.log(`   [dry-run] Would update package.json ${currentVersion} → ${newVersion}`);
-    console.log("   [dry-run] Would update wrangler.toml NEXT_PUBLIC_APP_VERSION");
+    console.log("   [dry-run] Would update cloudflare.config.ts NEXT_PUBLIC_APP_VERSION");
     console.log("   [dry-run] Would run bun install to sync lockfile");
   } else {
     updatePackageJson(newVersion);
     console.log(`   ✅ package.json updated: ${currentVersion} → ${newVersion}`);
 
-    updateWranglerToml(newVersion);
-    console.log(`   ✅ wrangler.toml NEXT_PUBLIC_APP_VERSION updated`);
+    updateCloudflareConfig(newVersion);
+    console.log(`   ✅ cloudflare.config.ts NEXT_PUBLIC_APP_VERSION updated`);
 
     console.log("   🔄 Running bun install to sync lockfile...");
     const installResult = await run("bun", ["install"], { inherit: true });

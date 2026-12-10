@@ -3,7 +3,7 @@
  *
  * Steps:
  *   1. Build web app (outputs to apps/worker/static/)
- *   2. Clean persist dir + spawn `wrangler dev --local --persist-to` on port 17018
+ *   2. Clean persist dir + spawn `cf dev --mode test` on port 17018 with BACKY_PERSIST_DIR
  *   3. Wait for server ready (poll /api/live)
  *   4. Initialize D1 schema (POST /api/db/init)
  *   5. Verify _test_marker (refuse to run against prod D1)
@@ -26,7 +26,7 @@ const ROOT = resolve(import.meta.dirname, "..");
 const WORKER_DIR = resolve(ROOT, "apps/worker");
 const WEB_DIR = resolve(ROOT, "apps/web");
 const E2E_PORT = 17018;
-const PERSIST_DIR = resolve(WORKER_DIR, ".wrangler/e2e-bdd");
+const PERSIST_DIR = resolve(WORKER_DIR, ".cloudflare/e2e-bdd");
 const POLL_INTERVAL_MS = 500;
 const MAX_WAIT_MS = 60_000;
 
@@ -88,26 +88,28 @@ function cleanPersistDir(): void {
 }
 
 function spawnDevServer(): Subprocess {
-  console.log(`\nStep 2: Starting wrangler dev --local on port ${E2E_PORT}...`);
+  console.log(`\nStep 2: Starting cf dev --mode test on port ${E2E_PORT}...`);
   cleanPersistDir();
 
   const proc = Bun.spawn(
     [
-      "npx",
-      "wrangler",
+      "bunx",
+      "cf",
       "dev",
-      "--local",
+      "--mode",
+      "test",
+      "--",
+      "--host",
+      "127.0.0.1",
       "--port",
       String(E2E_PORT),
-      `--persist-to=${PERSIST_DIR}`,
-      "--var=ENVIRONMENT:test",
-      "--var=E2E_SKIP_AUTH:true",
+      "--strictPort",
     ],
     {
       cwd: WORKER_DIR,
       env: {
         ...process.env,
-        WRANGLER_LOG: "error",
+        BACKY_PERSIST_DIR: PERSIST_DIR,
         NODE_ENV: "test",
       },
       stdout: "inherit",
@@ -136,7 +138,7 @@ async function waitForServer(server: Subprocess): Promise<void> {
 
   while (Date.now() - start < MAX_WAIT_MS) {
     if (serverExited) {
-      console.error("FATAL: wrangler dev exited before becoming ready (port conflict?)");
+      console.error("FATAL: cf dev exited before becoming ready (port conflict?)");
       process.exit(1);
     }
     try {

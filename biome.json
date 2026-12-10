@@ -12,7 +12,7 @@
       "!**/node_modules",
       "!**/dist",
       "!**/coverage",
-      "!**/.wrangler",
+      "!**/.cloudflare",
       "!**/static",
       "!**/bun.lock",
       "!playwright-report",
