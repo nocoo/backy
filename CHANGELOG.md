@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.9] - 2026-12-19
+
+### Changed
+
+- Migrate tooling to Bun 1.5 native `fmt`, `lint`, `check`, and `test` via `bunfig.toml`.
+- Replace Husky and `lint-staged` with zero-dependency `.githooks`, remove Biome and Vitest configs/dependencies, and bump `base-ci` to `v2026.28`.
+
 ## [1.11.8] - 2026-12-19
 
 ### Changed
