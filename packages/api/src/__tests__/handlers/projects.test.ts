@@ -1,4 +1,4 @@
-import { describe, expect, test, beforeEach, vi } from "vitest";
+import { describe, expect, test, beforeEach, vi } from "bun:test";
 import { PROJECT_STUBS, makeMockCtx, makeProject } from "../helpers";
 
 let mockListProjects: () => Promise<any> = async () => [];

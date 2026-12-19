@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
 import { makeMockD1 } from "./helpers";
 import {
   abortCompletingWithLease,
@@ -97,7 +97,7 @@ describe("direct-uploads db", () => {
       }),
     ).toBe(true);
     await attachCompletedBackup(db, { id: "u1", backupId: "b1", now: 11 });
-    expect(await listGcBatch(db, 20, 100)).toEqual([{ id: "u1" }]);
+    expect((await listGcBatch(db, 20, 100)) as unknown).toEqual([{ id: "u1" }]);
     await updateDirectUploadGc(db, {
       id: "u1",
       nextGcAt: 99,

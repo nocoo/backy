@@ -1,4 +1,4 @@
-import { describe, expect, test, beforeEach, afterEach, vi } from "vitest";
+import { describe, expect, test, beforeEach, afterEach, vi } from "bun:test";
 import { ApiError, apiFetch, apiJson, swrFetcher } from "../lib/api";
 
 const realFetch = globalThis.fetch;

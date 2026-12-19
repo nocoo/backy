@@ -2,8 +2,10 @@
   "name": "backy",
   "version": "1.11.8",
   "private": true,
+  "packageManager": "bun@1.5.0",
   "engines": {
-    "node": ">=22.23.4"
+    "node": ">=22.23.4",
+    "bun": ">=1.5.0"
   },
   "workspaces": [
     "apps/*",
@@ -12,11 +14,14 @@
   "scripts": {
     "dev": "bun --cwd apps/worker dev & bun --cwd apps/web dev; wait",
     "build": "bun --cwd apps/web build",
-    "lint": "biome check --error-on-warnings --no-errors-on-unmatched --max-diagnostics=500 .",
-    "lint:staged": "lint-staged",
-    "typecheck": "bun --cwd apps/web typecheck && bun --cwd packages/api typecheck && bun --cwd apps/worker typecheck && bun --cwd apps/cli typecheck",
-    "test": "vitest run",
-    "test:coverage": "vitest run --coverage",
+    "lint": "bun lint --no-script --max-warnings=0",
+    "lint:fix": "bun lint --no-script --fix",
+    "format": "bun fmt --check --no-script",
+    "format:write": "bun fmt --no-script",
+    "typecheck": "bun --cwd apps/worker cf-typegen && bun check --no-script -p apps/web && bun check --no-script -p packages/api && bun check --no-script -p apps/worker && bun check --no-script -p apps/cli",
+    "check": "bun fmt --check --no-script && bun lint --no-script --max-warnings=0 && bun run typecheck",
+    "test": "bun test --isolate --preload ./packages/api/src/__tests__/setup.ts packages/api/src/__tests__ apps/worker/src/__tests__ apps/web/src/__tests__ apps/cli/src/__tests__",
+    "test:coverage": "bun test --isolate --preload ./packages/api/src/__tests__/setup.ts --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage packages/api/src/__tests__ apps/worker/src/__tests__ apps/web/src/__tests__ apps/cli/src/__tests__",
     "test:e2e": "bun run scripts/run-e2e.ts",
     "test:e2e:api": "bun run scripts/run-e2e.ts",
     "test:e2e:bdd": "bun run scripts/run-e2e-bdd.ts",
@@ -37,18 +42,11 @@
     "worker:lint": "bun --cwd apps/worker lint",
     "worker:test": "bun --cwd apps/worker test",
     "worker:test:coverage": "bun --cwd apps/worker test:coverage",
-    "worker:deploy": "bun --cwd apps/worker deploy",
-    "prepare": "husky",
-    "lint:fix": "biome check --write --error-on-warnings --no-errors-on-unmatched --max-diagnostics=500 ."
+    "worker:deploy": "bun --cwd apps/worker deploy"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.10",
     "@playwright/test": "1.66.0",
-    "@vitest/coverage-v8": "5.1.2",
-    "cf": "1.1.0",
-    "husky": "^9.1.7",
-    "lint-staged": "17.7.0",
-    "vitest": "5.1.2"
+    "cf": "1.1.0"
   },
   "overrides": {
     "minimatch": "^10.2.5",
@@ -62,13 +60,5 @@
     "sharp": "^0.35.5",
     "undici": "8.12.2",
     "source-map-js": "1.2.2"
-  },
-  "trustedDependencies": [
-    "@biomejs/biome"
-  ],
-  "lint-staged": {
-    "*.{ts,tsx,mts,cts,js,jsx,mjs,cjs,json}": [
-      "biome check --no-errors-on-unmatched --error-on-warnings --max-diagnostics=500 --staged"
-    ]
   }
 }

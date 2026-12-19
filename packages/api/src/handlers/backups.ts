@@ -44,9 +44,7 @@ async function readR2Bytes(result: {
     return result.bytes();
   }
   const body = result.body as
-    | { transformToByteArray?: () => Promise<Uint8Array> }
-    | null
-    | undefined;
+    { transformToByteArray?: () => Promise<Uint8Array> } | null | undefined;
   if (body?.transformToByteArray) {
     return body.transformToByteArray();
   }

@@ -1,4 +1,4 @@
-import { describe, expect, test, beforeEach, vi } from "vitest";
+import { describe, expect, test, beforeEach, vi } from "bun:test";
 import { makeMockCtx, makeMockR2, CRON_LOG_STUBS, PROJECT_STUBS } from "../helpers";
 import type { DirectUploadRow } from "../../lib/db/direct-uploads";
 

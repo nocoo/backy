@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
 import { cn } from "../lib/utils";
 
 // "ui primitives importable" smoke test was removed: TS already enforces

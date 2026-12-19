@@ -7,15 +7,12 @@
     "backy": "./src/bin.ts"
   },
   "scripts": {
-    "lint": "biome check --error-on-warnings --no-errors-on-unmatched src",
-    "test": "vitest run",
-    "test:coverage": "vitest run --coverage",
-    "typecheck": "tsc --noEmit"
+    "lint": "bun lint --no-script --max-warnings=0 src",
+    "test": "bun test --isolate src/__tests__",
+    "test:coverage": "bun test --isolate --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage src/__tests__",
+    "typecheck": "bun check --no-script"
   },
   "devDependencies": {
-    "@types/bun": "1.4.5",
-    "@vitest/coverage-v8": "5.1.2",
-    "typescript": "7.0.2",
-    "vitest": "5.1.2"
+    "@types/bun": "1.5.0"
   }
 }

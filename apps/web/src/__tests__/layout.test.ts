@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
 import { getAvatarColor } from "../components/layout/sidebar";
 import { APP_VERSION } from "../lib/version";
 

@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
 import { CF_ACCESS_LOGOUT_URL } from "../lib/RequireAuth";
 
 // `useMe is a function` and `RequireAuth is a function component` were

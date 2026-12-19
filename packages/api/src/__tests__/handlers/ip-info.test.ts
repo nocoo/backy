@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
 import { makeMockCtx } from "../helpers";
 import { ipInfoHandler } from "../../handlers/ip-info";
 

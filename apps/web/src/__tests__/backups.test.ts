@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
 import { generatePageNumbers } from "../lib/pagination";
 
 // Surface assertions for `BackupsPage` / `BackupDetailPage` / `JsonTreeViewer`

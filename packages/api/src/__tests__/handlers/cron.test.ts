@@ -1,4 +1,4 @@
-import { describe, expect, test, beforeEach, afterAll, vi } from "vitest";
+import { describe, expect, test, beforeEach, afterAll, vi } from "bun:test";
 import { PROJECT_STUBS, CRON_LOG_STUBS, makeMockCtx, mockFetch } from "../helpers";
 
 // Capture real implementations BEFORE mock.module replaces them, otherwise

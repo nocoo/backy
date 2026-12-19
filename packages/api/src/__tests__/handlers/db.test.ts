@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "bun:test";
 import { makeMockCtx, makeMockD1, makeMockR2 } from "../helpers";
 import { dbInitHandler, getTestMarkerHandler, seedTestProjectHandler } from "../../handlers/db";
 

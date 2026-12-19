@@ -43,8 +43,8 @@ export function ProjectsPage() {
       : "Failed to load projects"
     : null;
 
-  const projects = projectsSwr.data ?? [];
-  const categories = categoriesSwr.data ?? [];
+  const projects = useMemo(() => projectsSwr.data ?? [], [projectsSwr.data]);
+  const categories = useMemo(() => categoriesSwr.data ?? [], [categoriesSwr.data]);
 
   const refresh = () => {
     void projectsSwr.mutate();

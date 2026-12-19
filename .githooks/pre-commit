@@ -1,0 +1,75 @@
+#!/usr/bin/env sh
+# Zero-dependency pre-commit gate aligned with CI (S1, S2, G1, L1).
+set -eu
+
+for tool in git bun gitleaks; do
+  command -v "$tool" >/dev/null 2>&1 || {
+    echo "pre-commit: $tool is required" >&2
+    exit 1
+  }
+done
+
+repo=$(git rev-parse --show-toplevel)
+cd "$repo"
+
+# G1 secrets: staged index only; must run before stripping Git hook env.
+gitleaks git --staged --no-banner --redact
+
+# S2 staged format + lint.
+bun fmt --staged --no-script
+bun lint --staged --no-script --max-warnings=0
+
+# Snapshot the staged index for S1, route/page gates, and L1.
+snapshot=
+cleanup() {
+  status=$?
+  trap - EXIT INT TERM HUP
+  if [ -n "$snapshot" ]; then
+    rm -rf "$snapshot" || :
+    snapshot=
+  fi
+  exit "$status"
+}
+trap cleanup EXIT
+trap "exit 130" INT
+trap "exit 143" TERM
+trap "exit 129" HUP
+
+snapshot=$(mktemp -d "${TMPDIR:-/tmp}/backy-index-XXXXXX")
+git checkout-index --all --force --prefix="$snapshot/"
+
+if [ ! -d "$repo/node_modules" ]; then
+  echo "pre-commit: node_modules is required" >&2
+  exit 1
+fi
+if [ ! -f "$snapshot/package.json" ] || [ ! -f "$snapshot/bun.lock" ]; then
+  echo "pre-commit: staged package.json and bun.lock are required" >&2
+  exit 1
+fi
+if ! cmp -s "$snapshot/package.json" "$repo/package.json" || ! cmp -s "$snapshot/bun.lock" "$repo/bun.lock"; then
+  echo "pre-commit: staged package.json/bun.lock must match the installed worktree copies" >&2
+  exit 1
+fi
+
+ln -s "$repo/node_modules" "$snapshot/node_modules"
+for workspace in apps/* packages/*; do
+  [ -d "$repo/$workspace/node_modules" ] || continue
+  mkdir -p "$snapshot/$workspace"
+  rmdir "$snapshot/$workspace" 2>/dev/null || true
+  if [ -d "$snapshot/$workspace" ]; then
+    ln -s "$repo/$workspace/node_modules" "$snapshot/$workspace/node_modules"
+  fi
+done
+mkdir -p "$snapshot/.cache"
+
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX
+unset GIT_OBJECT_DIRECTORY GIT_ALTERNATE_OBJECT_DIRECTORIES
+export XDG_CACHE_HOME="$snapshot/.cache"
+export XDG_STATE_HOME="$snapshot/.cache"
+PATH="$snapshot/node_modules/.bin:$PATH"
+cd "$snapshot"
+
+bun run typecheck
+bun run gate:routes
+bun run gate:pages
+bun run test:coverage

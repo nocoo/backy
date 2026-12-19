@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
 import { formatLogDate } from "../lib/pagination";
 
 // Surface assertions for `LogsPage` / `CronLogsPage` were removed (TS already

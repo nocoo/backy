@@ -55,7 +55,7 @@ app.post("/:projectId/uploads/:uploadId/complete", async (c) =>
 );
 
 app.post("/:projectId/uploads", async (c) => {
-  let body: unknown = null;
+  let body: unknown;
   try {
     body = await c.req.json();
   } catch {

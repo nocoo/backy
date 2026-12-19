@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "bun:test";
 import {
   createCronLog as createCronLogRaw,
   deleteCronLogs as deleteCronLogsRaw,
@@ -77,7 +77,7 @@ describe("cron-logs", () => {
           id: "clog-1",
           project_id: "proj-123",
           project_name: "Test Project",
-          status: "success",
+          status: "success" as const,
           response_code: 200,
           error: null,
           duration_ms: 100,

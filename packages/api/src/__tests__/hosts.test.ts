@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
 import { buildBaseUrl, isAllowedHost, parseAllowedHosts } from "@backy/api/hosts";
 
 const TEST_HOSTS = "example.com,backy.hexly.ai,localhost:7017";

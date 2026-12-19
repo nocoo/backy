@@ -1,4 +1,4 @@
-import { describe, expect, test, beforeEach } from "vitest";
+import { describe, expect, test, beforeEach } from "bun:test";
 import { Hono } from "hono";
 import { accessAuth, __resetJwksCacheForTests } from "../middleware/access-auth";
 import type { AppEnv } from "../lib/types";

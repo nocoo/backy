@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "bun:test";
 import { CopyObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { Hono } from "hono";
 import { ctxMiddleware } from "../middleware/ctx";

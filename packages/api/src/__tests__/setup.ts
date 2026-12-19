@@ -6,7 +6,7 @@
 // BEFORE url.test.ts runs, the real DNS module is cached and a per-file
 // vi.mock can no longer intercept it. Pinning the stub at the suite level
 // guarantees deterministic, network-free DNS resolution for every test.
-import { vi, beforeEach } from "vitest";
+import { vi, beforeEach } from "bun:test";
 
 vi.mock("node:dns/promises", () => {
   const NXDOMAIN = (host: string) => {

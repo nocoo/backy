@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "bun:test";
 import { CopyObjectCommand, HeadObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { createS3R2Adapter, isS3R2Configured } from "../lib/r2/s3-adapter";
 
@@ -110,7 +110,7 @@ describe("createS3R2Adapter", () => {
     const send = vi.spyOn(S3Client.prototype, "send").mockRejectedValue(
       Object.assign(new ReferenceError("DOMParser is not defined"), {
         $metadata: { httpStatusCode: 200 },
-      }),
+      }) as never,
     );
     try {
       const adapter = createS3R2Adapter(env);

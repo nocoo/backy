@@ -1,0 +1,4 @@
+#!/usr/bin/env sh
+# G2 dependency vulnerability gate (secrets are checked in pre-commit).
+set -eu
+bun run gate:deps

@@ -1,4 +1,4 @@
-import { describe, expect, test, beforeEach, vi } from "vitest";
+import { describe, expect, test, beforeEach, vi } from "bun:test";
 import { BACKUP_STUBS, PROJECT_STUBS, makeMockCtx, makeMockR2 } from "../helpers";
 
 let mockGetBackup: (id: string) => Promise<any> = async () => undefined;

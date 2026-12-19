@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
 import { initializeSchema } from "../lib/db/schema";
 import { makeMockD1 } from "./helpers";
 

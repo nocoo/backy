@@ -183,7 +183,7 @@ async function main(): Promise<void> {
   // Step 1: Spawn dev server (clean persist dir first)
   const server = spawnDevServer();
 
-  let testExitCode = 1;
+  let testExitCode: number;
 
   try {
     // Step 2: Wait for ready

@@ -10,7 +10,7 @@
  * Tests inject a stub `fetch` and a no-op `sleep` so the retry path
  * runs synchronously.
  */
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "bun:test";
 import { createRestD1Adapter, isRestD1Configured } from "@backy/api/db/d1-rest-adapter";
 import type { BackyEnv } from "@backy/api/runtime";
 
@@ -95,7 +95,7 @@ describe("createRestD1Adapter", () => {
     captured = calls;
 
     expect(result.results).toEqual([{ id: 1 }]);
-    expect(result.meta).toEqual({ duration: 0.5, changes: 0 });
+    expect(result.meta as unknown).toEqual({ duration: 0.5, changes: 0 });
     expect(captured).toHaveLength(1);
     const call = captured[0]!;
     expect(call.url).toBe(

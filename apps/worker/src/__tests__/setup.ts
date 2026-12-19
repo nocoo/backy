@@ -6,7 +6,7 @@
 // fakeR2 and never go through the SSRF lib/url path (only api/handlers/cron
 // reaches it, and that's covered by api workspace tests where dns IS
 // stubbed via setupFiles). Keeping this file minimal trims setup overhead.
-import { beforeEach } from "vitest";
+import { beforeEach } from "bun:test";
 
 const NET_GUARD = ((url: RequestInfo | URL) => {
   throw new Error(

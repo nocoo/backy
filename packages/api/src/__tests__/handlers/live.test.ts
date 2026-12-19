@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "bun:test";
 import { makeMockCtx, makeMockD1, makeMockR2, makeMockInfo } from "../helpers";
 import { liveCheckHandler } from "../../handlers/live";
 

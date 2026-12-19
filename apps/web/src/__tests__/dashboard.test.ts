@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
 import { formatBytes, formatDate, formatDateOnly } from "../lib/format";
 
 // `DashboardPage is a function component` was removed (TS already enforces
@@ -25,7 +25,7 @@ describe("format helpers", () => {
     // Locale-stable shape: 3-letter month + day + HH:MM. We deliberately
     // do NOT assert on the year (formatDate intentionally omits it for
     // compactness) or on the exact hour (varies by TZ in CI vs local).
-    expect(out).toMatch(/^[A-Z][a-z]{2} \d{1,2}, \d{1,2}:\d{2}/);
+    expect(out).toMatch(/^[A-Z][a-z]{2} \d{1,2}(?:,| at) \d{1,2}:\d{2}/);
   });
 
   test("formatDateOnly emits the year (Mmm D, YYYY)", () => {

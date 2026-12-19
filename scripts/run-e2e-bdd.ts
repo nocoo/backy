@@ -251,7 +251,7 @@ async function main(): Promise<void> {
   await checkPortFree();
   const server = spawnDevServer();
 
-  let testExitCode = 1;
+  let testExitCode: number;
 
   try {
     // Step 3: Wait for ready

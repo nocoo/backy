@@ -5,12 +5,12 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && printf '%s\\n' '# Build output from `bun --cwd apps/web build` (vite outputs here).' '# Worker [assets] picks it up at deploy time; never commit.' '*' '!.gitignore' > ../worker/static/.gitignore",
+    "build": "bun check --no-script && vite build && printf '%s\\n' '# Build output from `bun --cwd apps/web build` (vite outputs here).' '# Worker [assets] picks it up at deploy time; never commit.' '*' '!.gitignore' > ../worker/static/.gitignore",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
-    "lint": "biome check --error-on-warnings --no-errors-on-unmatched src",
-    "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "typecheck": "bun check --no-script",
+    "lint": "bun lint --no-script --max-warnings=0 src",
+    "test": "bun test --isolate src/__tests__",
+    "test:coverage": "bun test --isolate --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage src/__tests__"
   },
   "dependencies": {
     "@backy/api": "workspace:*",
@@ -26,17 +26,11 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
-    "@testing-library/dom": "10.4.2",
-    "@testing-library/react": "^16.3.3",
-    "@types/bun": "1.4.5",
+    "@types/bun": "1.5.0",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "@vitest/coverage-v8": "5.1.2",
-    "happy-dom": "21.0.4",
     "tailwindcss": "^4.3.5",
-    "typescript": "7.0.2",
-    "vite": "8.4.2",
-    "vitest": "5.1.2"
+    "vite": "8.4.2"
   }
 }

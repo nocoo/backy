@@ -1,4 +1,4 @@
-import { describe, expect, test, beforeEach, afterEach } from "vitest";
+import { describe, expect, test, beforeEach, afterEach } from "bun:test";
 
 // node:dns/promises is stubbed at the suite level (see ./setup.ts) to keep
 // the SSRF resolver tests network-free under `isolate: false`.

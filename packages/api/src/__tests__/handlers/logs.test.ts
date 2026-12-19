@@ -1,4 +1,4 @@
-import { describe, expect, test, beforeEach, vi } from "vitest";
+import { describe, expect, test, beforeEach, vi } from "bun:test";
 import { WEBHOOK_LOG_STUBS, CRON_LOG_STUBS, makeMockCtx } from "../helpers";
 
 let mockListWebhookLogs: (...a: any[]) => Promise<any> = async () => ({
