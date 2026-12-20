@@ -14,13 +14,11 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarHeader,
-  SidebarIconItem,
   SidebarItem,
   SidebarNav,
   SidebarToggle,
   SidebarUser,
 } from "@nocoo/basalt/components/sidebar";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@nocoo/basalt/components/tooltip";
 import { cn } from "@/lib/utils";
 import { APP_VERSION } from "@/lib/version";
 import { useMe } from "@/lib/useMe";
@@ -76,11 +74,9 @@ function isActiveRoute(pathname: string, href: string): boolean {
 }
 
 export function Sidebar({
-  collapsed,
   onDismiss,
   resizable = true,
 }: {
-  collapsed: boolean;
   onDismiss?: (() => void) | undefined;
   resizable?: boolean | undefined;
 }) {
@@ -111,34 +107,19 @@ export function Sidebar({
         />
       </SidebarHeader>
       <SidebarNav aria-label="Application navigation">
-        {collapsed
-          ? navGroups
-              .flatMap((group) => group.items)
-              .map((item) => (
-                <Tooltip key={item.href}>
-                  <TooltipTrigger asChild>
-                    <SidebarIconItem href={item.href} active={isActiveRoute(pathname, item.href)}>
-                      <item.icon className="h-4 w-4" strokeWidth={1.5} />
-                      <span className="sr-only">{item.label}</span>
-                    </SidebarIconItem>
-                  </TooltipTrigger>
-                  <TooltipContent side="right">{item.label}</TooltipContent>
-                </Tooltip>
-              ))
-          : navGroups.map((group) => (
-              <SidebarGroup key={group.label} label={group.label} defaultOpen>
-                {group.items.map((item) => (
-                  <SidebarItem
-                    key={item.href}
-                    href={item.href}
-                    active={isActiveRoute(pathname, item.href)}
-                  >
-                    <item.icon className="h-4 w-4 shrink-0" strokeWidth={1.5} />
-                    <span className="flex-1 truncate">{item.label}</span>
-                  </SidebarItem>
-                ))}
-              </SidebarGroup>
+        {navGroups.map((group) => (
+          <SidebarGroup key={group.label} label={group.label} defaultOpen>
+            {group.items.map((item) => (
+              <SidebarItem
+                key={item.href}
+                href={item.href}
+                active={isActiveRoute(pathname, item.href)}
+                icon={<item.icon className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />}
+                label={item.label}
+              />
             ))}
+          </SidebarGroup>
+        ))}
       </SidebarNav>
       <SidebarFooter>
         <SidebarUser

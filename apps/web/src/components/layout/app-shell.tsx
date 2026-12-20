@@ -48,7 +48,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <SidebarProvider collapsed={collapsed} onCollapsedChange={setCollapsed}>
       <BasaltAppShell layout="responsive">
         <AppSkipLink>Skip to content</AppSkipLink>
-        {!isMobile ? <Sidebar collapsed={collapsed} /> : null}
+        {!isMobile ? <Sidebar /> : null}
         <AppMain>
           <AppHeader
             title={chrome.title}
@@ -80,7 +80,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             onOpenChange={setMobileOpen}
             returnFocusRef={triggerRef}
           >
-            <Sidebar collapsed={false} onDismiss={() => setMobileOpen(false)} resizable={false} />
+            <Sidebar onDismiss={() => setMobileOpen(false)} resizable={false} />
           </SidebarDrawer>
         ) : null}
       </BasaltAppShell>
