@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.10] - 2026-12-20
+
+### Changed
+
+- Upgrade `@nocoo/basalt` from `3.6.3` to `3.7.0` (along with its pinned `@radix-ui/*`, `cmdk`, and `tailwind-merge` transitive updates).
+- Simplify `apps/web/src/components/layout/sidebar.tsx` and `app-shell.tsx` to structured `SidebarItem` rows inside `SidebarGroup`, removing the `collapsed` prop and manual `Tooltip` / `SidebarIconItem` branch while keeping `SidebarToggle mode="dismiss"`.
+
 ## [1.11.9] - 2026-12-19
 
 ### Changed

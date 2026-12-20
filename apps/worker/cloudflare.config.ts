@@ -26,7 +26,7 @@ export default defineConfig((ctx) => {
       ],
       env: {
         ENVIRONMENT: bindings.text(isTest ? "test" : "production"),
-        NEXT_PUBLIC_APP_VERSION: bindings.text("1.11.9"),
+        NEXT_PUBLIC_APP_VERSION: bindings.text("1.11.10"),
         CF_ACCESS_TEAM_DOMAIN: bindings.text("nocoo.cloudflareaccess.com"),
         CF_ACCESS_AUD: bindings.text(
           "677c4df5d98c379b766a18f6cff5d3a1162ae2e6c56aee835aa810a795e0d3d5",

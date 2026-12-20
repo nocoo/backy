@@ -1,6 +1,6 @@
 {
   "name": "backy",
-  "version": "1.11.9",
+  "version": "1.11.10",
   "private": true,
   "packageManager": "bun@1.5.0",
   "engines": {
