@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@backy/api": "workspace:*",
-    "hono": "4.13.23",
+    "hono": "4.13.26",
     "jose": "6.3.1"
   },
   "devDependencies": {
