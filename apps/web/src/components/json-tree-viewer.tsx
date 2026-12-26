@@ -125,7 +125,7 @@ export function JsonTreeViewer({ data, className }: JsonTreeViewerProps) {
   return (
     <LayerCard {...cardProps}>
       <LayerCard.Body>
-        <div className="max-h-128 overflow-auto">
+        <div className="-m-basalt-space-sm max-h-128 overflow-auto p-basalt-space-sm">
           <div className="mb-basalt-space-sm px-basalt-space-sm font-mono text-basalt-sm text-basalt-muted-foreground">
             {getTypeLabel(data)}
           </div>

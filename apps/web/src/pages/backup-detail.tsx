@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { useParams, useNavigate } from "react-router";
+import { Link, useParams, useNavigate } from "react-router";
 import {
   ArrowLeft,
   Download,
@@ -14,15 +14,17 @@ import {
   Tag,
   FolderOpen,
   Link2,
-  Copy,
-  Check,
   MapPin,
   Wifi,
 } from "@nocoo/basalt/icons";
 import { toast } from "@nocoo/basalt/components/toast";
 import { apiFetch, ApiError } from "@/lib/api";
-import { Button } from "@nocoo/basalt/components/button";
 import { Badge } from "@nocoo/basalt/components/badge";
+import { Banner } from "@nocoo/basalt/components/banner";
+import { Button } from "@nocoo/basalt/components/button";
+import { CodeBlock } from "@nocoo/basalt/components/code";
+import { LayerCard } from "@nocoo/basalt/components/layer-card";
+import { PageHeader } from "@nocoo/basalt/components/page-header";
 import { Skeleton } from "@nocoo/basalt/components/skeleton";
 import {
   Dialog,
@@ -34,7 +36,6 @@ import {
   DialogTrigger,
 } from "@nocoo/basalt/components/dialog";
 import { JsonTreeViewer } from "@/components/json-tree-viewer";
-import { PageHeader } from "@nocoo/basalt/components/page-header";
 
 interface BackupDetail {
   id: string;
@@ -131,7 +132,6 @@ export function BackupDetailPage() {
 
   const [restoreCommand, setRestoreCommand] = useState<string | null>(null);
   const [restoreLoading, setRestoreLoading] = useState(false);
-  const [copied, setCopied] = useState(false);
 
   const [ipInfo, setIpInfo] = useState<IpInfo | null>(null);
   const [ipInfoLoading, setIpInfoLoading] = useState(false);
@@ -249,25 +249,17 @@ export function BackupDetailPage() {
     }
   }
 
-  async function handleCopyRestoreUrl() {
-    if (!restoreCommand) return;
-    await navigator.clipboard.writeText(restoreCommand);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  }
-
   if (loading) {
     return <BackupDetailSkeleton />;
   }
 
   if (error && !backup) {
     return (
-      <div className="rounded-lg border border-basalt-destructive/30 bg-basalt-destructive/5 p-6 text-center">
-        <p className="text-sm text-basalt-destructive">{error}</p>
-        <Button variant="outline" size="sm" className="mt-3" onClick={() => navigate("/backups")}>
-          Back to Backups
-        </Button>
-      </div>
+      <Banner
+        tone="danger"
+        title={error}
+        action={<Banner.Action onClick={() => navigate("/backups")}>Back to Backups</Banner.Action>}
+      />
     );
   }
 
@@ -281,24 +273,31 @@ export function BackupDetailPage() {
   const canExtract = isExtractableType && !hasPreview;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-basalt-layout-lg">
       <PageHeader
         title={backup.tag || "Untitled Backup"}
         description={FILE_TYPE_LABELS[fileType] ?? fileType.toUpperCase()}
         actions={
           <>
-            <Button variant="outline" size="sm" onClick={() => navigate("/backups")}>
-              <ArrowLeft className="mr-basalt-space-md h-3.5 w-3.5" />
+            <Button
+              variant="outline"
+              size="sm"
+              icon={<ArrowLeft aria-hidden="true" />}
+              onClick={() => navigate("/backups")}
+            >
               Back
             </Button>
-            <Button variant="outline" size="sm" onClick={() => void handleDownload()}>
-              <Download className="mr-basalt-space-md h-3.5 w-3.5" />
+            <Button
+              variant="outline"
+              size="sm"
+              icon={<Download aria-hidden="true" />}
+              onClick={() => void handleDownload()}
+            >
               Download
             </Button>
             <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
               <DialogTrigger asChild>
-                <Button variant="destructive" size="sm">
-                  <Trash2 className="mr-basalt-space-md h-3.5 w-3.5" />
+                <Button variant="destructive" size="sm" icon={<Trash2 aria-hidden="true" />}>
                   Delete
                 </Button>
               </DialogTrigger>
@@ -320,12 +319,9 @@ export function BackupDetailPage() {
                   </Button>
                   <Button
                     variant="destructive"
+                    loading={deleting}
                     onClick={() => void handleDelete()}
-                    disabled={deleting}
                   >
-                    {deleting ? (
-                      <Loader2 className="mr-basalt-space-md h-4 w-4 animate-spin" />
-                    ) : null}
                     Delete
                   </Button>
                 </DialogFooter>
@@ -335,222 +331,208 @@ export function BackupDetailPage() {
         }
       />
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-8 flex flex-col gap-6">
-          <section className="flex flex-col gap-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-basalt-foreground">JSON Preview</h2>
+      <div className="grid grid-cols-1 gap-basalt-layout-lg lg:grid-cols-12">
+        <div className="flex flex-col gap-basalt-layout-lg lg:col-span-8">
+          <section className="flex flex-col gap-basalt-layout-sm">
+            <div className="flex items-center justify-between gap-basalt-layout">
+              <h2 className="text-basalt-lg font-semibold text-basalt-foreground">JSON Preview</h2>
               {canExtract && (
                 <Button
                   variant="outline"
                   size="sm"
+                  icon={<FileJson aria-hidden="true" />}
+                  loading={extracting}
                   onClick={() => void handleExtract()}
-                  disabled={extracting}
                 >
-                  {extracting ? (
-                    <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
-                  ) : (
-                    <FileJson className="h-3.5 w-3.5 mr-1.5" />
-                  )}
                   {EXTRACT_LABELS[fileType] ?? "Extract JSON"}
                 </Button>
               )}
             </div>
 
             {previewLoading ? (
-              <div className="flex items-center justify-center py-8 rounded-lg border bg-basalt-secondary">
-                <Loader2 className="h-5 w-5 animate-spin text-basalt-muted-foreground" />
-                <span className="ml-2 text-sm text-basalt-muted-foreground">
-                  Loading preview...
-                </span>
-              </div>
+              <LayerCard>
+                <LayerCard.Loading label="Loading preview..." />
+              </LayerCard>
             ) : previewError !== null ? (
-              <div className="rounded-lg border border-basalt-destructive/30 bg-basalt-destructive/5 p-4">
-                <p className="text-sm text-basalt-destructive">{previewError}</p>
-              </div>
+              <Banner tone="danger" description={previewError} />
             ) : previewData ? (
               <JsonTreeViewer data={previewData} />
             ) : canExtract && !extracting ? (
-              <div className="rounded-lg border bg-basalt-secondary p-6 text-center">
-                <FileArchive className="h-8 w-8 text-basalt-muted-foreground mx-auto mb-2" />
-                <p className="text-sm text-basalt-muted-foreground">
-                  This is a {FILE_TYPE_LABELS[fileType] ?? "archive"} file. Click &ldquo;
-                  {EXTRACT_LABELS[fileType] ?? "Extract JSON"}
-                  &rdquo; to preview the JSON content.
-                </p>
-              </div>
+              <LayerCard>
+                <LayerCard.Empty
+                  icon={<FileArchive className="h-8 w-8" />}
+                  title={`${FILE_TYPE_LABELS[fileType] ?? "Archive"} file`}
+                  description={`Click "${EXTRACT_LABELS[fileType] ?? "Extract JSON"}" to preview the JSON content.`}
+                />
+              </LayerCard>
             ) : isUnknown && !hasPreview ? (
-              <div className="rounded-lg border bg-basalt-secondary p-6 text-center">
-                <HardDrive className="h-8 w-8 text-basalt-muted-foreground/40 mx-auto mb-2" />
-                <p className="text-sm text-basalt-muted-foreground">
-                  Preview is not available for this file format.
-                </p>
-              </div>
+              <LayerCard>
+                <LayerCard.Empty
+                  icon={<HardDrive className="h-8 w-8" />}
+                  title="Preview unavailable"
+                  description="Preview is not available for this file format."
+                />
+              </LayerCard>
             ) : !hasPreview ? (
-              <div className="rounded-lg border bg-basalt-secondary p-6 text-center">
-                <p className="text-sm text-basalt-muted-foreground">
-                  No JSON preview available for this backup.
-                </p>
-              </div>
+              <LayerCard>
+                <LayerCard.Empty
+                  title="No JSON preview"
+                  description="No JSON preview available for this backup."
+                />
+              </LayerCard>
             ) : null}
           </section>
 
-          <section className="flex flex-col gap-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-base font-semibold text-basalt-foreground">Restore URL</h2>
+          <section className="flex flex-col gap-basalt-layout-sm">
+            <div className="flex items-center justify-between gap-basalt-layout">
+              <h2 className="text-basalt-lg font-semibold text-basalt-foreground">Restore URL</h2>
               <Button
                 variant="outline"
                 size="sm"
+                icon={<Link2 aria-hidden="true" />}
+                loading={restoreLoading}
                 onClick={() => void handleGenerateRestoreUrl()}
-                disabled={restoreLoading}
               >
-                {restoreLoading ? (
-                  <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
-                ) : (
-                  <Link2 className="h-3.5 w-3.5 mr-1.5" />
-                )}
                 {restoreCommand ? "Regenerate" : "Generate Command"}
               </Button>
             </div>
 
             {restoreCommand ? (
-              <div className="rounded-basalt-widget bg-basalt-secondary p-4 flex flex-col gap-3">
-                <div className="flex items-center gap-2">
-                  <code className="flex-1 rounded-md border border-basalt-border bg-basalt-muted/50 px-3 py-2 text-xs font-mono text-basalt-foreground break-all whitespace-pre-wrap">
-                    {restoreCommand}
-                  </code>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    aria-label="Copy restore command"
-                    onClick={() => void handleCopyRestoreUrl()}
-                    className="shrink-0"
-                  >
-                    {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                  </Button>
-                </div>
-                <div className="text-xs text-basalt-muted-foreground">
-                  <p>
+              <LayerCard>
+                <CodeBlock attached copyable>
+                  {restoreCommand}
+                </CodeBlock>
+                <LayerCard.Body>
+                  <p className="text-basalt-sm text-basalt-muted-foreground">
                     This command uses the project&apos;s webhook token via the Authorization header.
                     The presigned download link returned expires after <strong>15 minutes</strong>.
                   </p>
-                </div>
-              </div>
+                </LayerCard.Body>
+              </LayerCard>
             ) : (
-              <div className="rounded-lg border bg-basalt-secondary p-6 text-center">
-                <Link2 className="h-8 w-8 text-basalt-muted-foreground/40 mx-auto mb-2" />
-                <p className="text-sm text-basalt-muted-foreground">
-                  Generate a restore URL for your AI agent to download this backup.
-                </p>
-              </div>
+              <LayerCard>
+                <LayerCard.Empty
+                  icon={<Link2 className="h-8 w-8" />}
+                  title="Restore URL"
+                  description="Generate a restore URL for your AI agent to download this backup."
+                />
+              </LayerCard>
             )}
           </section>
         </div>
 
-        <div className="lg:col-span-4 flex flex-col gap-4">
-          <h2 className="text-base font-semibold text-basalt-foreground">Details</h2>
+        <div className="flex flex-col gap-basalt-layout lg:col-span-4">
+          <h2 className="text-basalt-lg font-semibold text-basalt-foreground">Details</h2>
           <MetadataItem
-            icon={<FolderOpen className="h-4 w-4" />}
+            icon={<FolderOpen className="h-4 w-4" aria-hidden="true" />}
             label="Project"
             value={backup.project_name}
             href={`/projects/${backup.project_id}`}
           />
           <MetadataItem
-            icon={<HardDrive className="h-4 w-4" />}
+            icon={<HardDrive className="h-4 w-4" aria-hidden="true" />}
             label="Size"
             value={formatBytes(backup.file_size)}
           />
           <MetadataItem
-            icon={<Clock className="h-4 w-4" />}
+            icon={<Clock className="h-4 w-4" aria-hidden="true" />}
             label="Created"
             value={formatDate(backup.created_at)}
           />
 
-          <div className="rounded-basalt-widget bg-basalt-secondary p-3 flex flex-col gap-2">
-            <div className="flex items-center gap-1.5 text-basalt-muted-foreground">
-              <Globe className="h-4 w-4" />
-              <span className="text-xs">Sender</span>
-            </div>
-            <div className="text-sm font-medium text-basalt-foreground font-mono">
-              {backup.sender_ip}
-            </div>
-            {ipInfoLoading ? (
-              <div className="flex items-center gap-1.5 text-basalt-muted-foreground">
-                <Loader2 className="h-3 w-3 animate-spin" />
-                <span className="text-xs">Loading IP info...</span>
+          <LayerCard padding="sm">
+            <div className="flex flex-col gap-basalt-space-lg">
+              <div className="flex items-center gap-basalt-space-lg text-basalt-muted-foreground">
+                <Globe className="h-4 w-4" aria-hidden="true" />
+                <span className="text-basalt-sm">Sender</span>
               </div>
-            ) : ipInfo?.location ? (
-              <div className="flex flex-col gap-1.5 pt-1 border-t border-basalt-border">
-                {(ipInfo.location.city || ipInfo.location.province || ipInfo.location.country) && (
-                  <div className="flex items-center gap-1.5">
-                    <MapPin className="h-3 w-3 text-basalt-muted-foreground shrink-0" />
-                    <span className="text-xs text-basalt-muted-foreground">
-                      {[ipInfo.location.city, ipInfo.location.province, ipInfo.location.country]
-                        .filter((s) => s && s !== "0")
-                        .join(", ")}
-                    </span>
-                  </div>
-                )}
-                {ipInfo.location.isp && ipInfo.location.isp !== "0" && (
-                  <div className="flex items-center gap-1.5">
-                    <Wifi className="h-3 w-3 text-basalt-muted-foreground shrink-0" />
-                    <span className="text-xs text-basalt-muted-foreground">
-                      {ipInfo.location.isp}
-                    </span>
-                  </div>
-                )}
+              <div className="font-mono text-basalt-base font-medium text-basalt-foreground">
+                {backup.sender_ip}
               </div>
-            ) : null}
-          </div>
+              {ipInfoLoading ? (
+                <div className="flex items-center gap-basalt-space-lg text-basalt-muted-foreground">
+                  <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                  <span className="text-basalt-sm">Loading IP info...</span>
+                </div>
+              ) : ipInfo?.location ? (
+                <div className="flex flex-col gap-basalt-space-sm border-t border-basalt-border pt-basalt-space-lg">
+                  {(ipInfo.location.city ||
+                    ipInfo.location.province ||
+                    ipInfo.location.country) && (
+                    <div className="flex items-center gap-basalt-space-lg">
+                      <MapPin
+                        className="h-3 w-3 shrink-0 text-basalt-muted-foreground"
+                        aria-hidden="true"
+                      />
+                      <span className="text-basalt-sm text-basalt-muted-foreground">
+                        {[ipInfo.location.city, ipInfo.location.province, ipInfo.location.country]
+                          .filter((s) => s && s !== "0")
+                          .join(", ")}
+                      </span>
+                    </div>
+                  )}
+                  {ipInfo.location.isp && ipInfo.location.isp !== "0" && (
+                    <div className="flex items-center gap-basalt-space-lg">
+                      <Wifi
+                        className="h-3 w-3 shrink-0 text-basalt-muted-foreground"
+                        aria-hidden="true"
+                      />
+                      <span className="text-basalt-sm text-basalt-muted-foreground">
+                        {ipInfo.location.isp}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              ) : null}
+            </div>
+          </LayerCard>
           {backup.environment && (
             <MetadataItem
-              icon={<Unplug className="h-4 w-4" />}
+              icon={<Unplug className="h-4 w-4" aria-hidden="true" />}
               label="Environment"
-              value={
-                <Badge tone="neutral" className="text-xs">
-                  {backup.environment}
-                </Badge>
-              }
+              value={<Badge tone="neutral">{backup.environment}</Badge>}
             />
           )}
           {backup.tag && (
-            <MetadataItem icon={<Tag className="h-4 w-4" />} label="Tag" value={backup.tag} />
+            <MetadataItem
+              icon={<Tag className="h-4 w-4" aria-hidden="true" />}
+              label="Tag"
+              value={backup.tag}
+            />
           )}
 
-          <div className="rounded-basalt-widget bg-basalt-secondary p-3 flex flex-col gap-2">
-            <div className="flex items-center gap-1.5 text-basalt-muted-foreground">
-              <span className="text-xs">File Info</span>
-            </div>
-            <div className="flex items-center gap-2 text-sm">
-              <span className="text-basalt-muted-foreground text-xs">Type:</span>
-              <Badge tone={isJson ? "info" : "neutral"} className="text-xs">
-                {FILE_TYPE_LABELS[fileType] ?? fileType.toUpperCase()}
-              </Badge>
-            </div>
-            <div className="text-xs">
-              <span className="text-basalt-muted-foreground">Key:</span>
-              <code className="ml-1 font-mono text-basalt-muted-foreground break-all">
-                {backup.file_key}
-              </code>
-            </div>
-            {backup.json_key && (
-              <div className="text-xs">
-                <span className="text-basalt-muted-foreground">Preview:</span>
-                <code className="ml-1 font-mono text-basalt-muted-foreground break-all">
-                  {backup.json_key}
-                </code>
-                {backup.json_extracted ? (
-                  <Badge tone="neutral" className="text-xs ml-1">
-                    extracted
-                  </Badge>
-                ) : null}
+          <LayerCard padding="sm">
+            <div className="flex flex-col gap-basalt-space-lg">
+              <div className="flex items-center gap-basalt-space-lg text-basalt-muted-foreground">
+                <span className="text-basalt-sm">File Info</span>
               </div>
-            )}
-          </div>
+              <div className="flex items-center gap-basalt-space-lg text-basalt-base">
+                <span className="text-basalt-sm text-basalt-muted-foreground">Type:</span>
+                <Badge tone={isJson ? "info" : "neutral"}>
+                  {FILE_TYPE_LABELS[fileType] ?? fileType.toUpperCase()}
+                </Badge>
+              </div>
+              <div className="text-basalt-sm">
+                <span className="text-basalt-muted-foreground">Key:</span>
+                <code className="ml-basalt-space-sm break-all font-mono text-basalt-muted-foreground">
+                  {backup.file_key}
+                </code>
+              </div>
+              {backup.json_key && (
+                <div className="flex flex-wrap items-center gap-basalt-space-sm text-basalt-sm">
+                  <span className="text-basalt-muted-foreground">Preview:</span>
+                  <code className="break-all font-mono text-basalt-muted-foreground">
+                    {backup.json_key}
+                  </code>
+                  {backup.json_extracted ? <Badge tone="neutral">extracted</Badge> : null}
+                </div>
+              )}
+            </div>
+          </LayerCard>
         </div>
       </div>
 
-      <section className="text-xs text-basalt-muted-foreground/60 flex items-center gap-4">
+      <section className="flex items-center gap-basalt-layout text-basalt-sm text-basalt-muted-foreground">
         <span className="font-mono">{backup.id}</span>
         <span>Updated {formatDate(backup.updated_at)}</span>
       </section>
@@ -569,102 +551,102 @@ function MetadataItem({
   value: React.ReactNode;
   href?: string | undefined;
 }) {
-  const content = (
-    <div className="rounded-basalt-widget bg-basalt-secondary p-3 flex flex-col gap-1">
-      <div className="flex items-center gap-1.5 text-basalt-muted-foreground">
+  const inner = (
+    <div className="flex flex-col gap-basalt-space-sm">
+      <div className="flex items-center gap-basalt-space-lg text-basalt-muted-foreground">
         {icon}
-        <span className="text-xs">{label}</span>
+        <span className="text-basalt-sm">{label}</span>
       </div>
-      <div className="text-sm font-medium text-basalt-foreground truncate">{value}</div>
+      <div className="truncate text-basalt-base font-medium text-basalt-foreground">{value}</div>
     </div>
   );
 
   if (href) {
     return (
-      <a
-        href={href}
-        className="hover:ring-1 hover:ring-basalt-primary/30 rounded-lg transition-shadow"
-      >
-        {content}
-      </a>
+      <LayerCard asChild padding="sm">
+        <Link to={href} className="block transition-colors hover:bg-basalt-hover">
+          {inner}
+        </Link>
+      </LayerCard>
     );
   }
 
-  return content;
+  return <LayerCard padding="sm">{inner}</LayerCard>;
 }
 
 function BackupDetailSkeleton() {
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-start justify-between">
-        <div className="flex items-center gap-3">
-          <Skeleton className="h-8 w-20 rounded-md" />
-          <div className="flex items-center gap-2">
+    <div className="flex flex-col gap-basalt-layout-lg">
+      <div className="flex items-start justify-between gap-basalt-layout">
+        <div className="flex items-center gap-basalt-layout-sm">
+          <Skeleton className="h-8 w-20" />
+          <div className="flex items-center gap-basalt-space-lg">
             <Skeleton className="h-5 w-5" />
             <Skeleton className="h-6 w-40" />
           </div>
         </div>
-        <div className="flex items-center gap-2">
-          <Skeleton className="h-8 w-28 rounded-md" />
-          <Skeleton className="h-8 w-20 rounded-md" />
+        <div className="flex items-center gap-basalt-space-lg">
+          <Skeleton className="h-8 w-28" />
+          <Skeleton className="h-8 w-20" />
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-8 flex flex-col gap-6">
-          <section className="flex flex-col gap-3">
+      <div className="grid grid-cols-1 gap-basalt-layout-lg lg:grid-cols-12">
+        <div className="flex flex-col gap-basalt-layout-lg lg:col-span-8">
+          <section className="flex flex-col gap-basalt-layout-sm">
             <div className="flex items-center justify-between">
               <Skeleton className="h-5 w-28" />
-              <Skeleton className="h-8 w-40 rounded-md" />
+              <Skeleton className="h-8 w-40" />
             </div>
-            <div className="rounded-lg border bg-basalt-secondary p-6">
-              <Skeleton className="h-48 w-full rounded-md" />
-            </div>
+            <LayerCard>
+              <Skeleton className="h-48 w-full" />
+            </LayerCard>
           </section>
 
-          <section className="flex flex-col gap-3">
+          <section className="flex flex-col gap-basalt-layout-sm">
             <div className="flex items-center justify-between">
               <Skeleton className="h-5 w-24" />
-              <Skeleton className="h-8 w-40 rounded-md" />
+              <Skeleton className="h-8 w-40" />
             </div>
-            <div className="rounded-lg border bg-basalt-secondary p-6 flex items-center justify-center">
-              <div className="text-center">
-                <Skeleton className="h-8 w-8 mx-auto mb-2" />
+            <LayerCard>
+              <div className="flex flex-col items-center gap-basalt-space-lg py-basalt-layout">
+                <Skeleton className="h-8 w-8" />
                 <Skeleton className="h-4 w-56" />
               </div>
-            </div>
+            </LayerCard>
           </section>
         </div>
 
-        <div className="lg:col-span-4 flex flex-col gap-4">
+        <div className="flex flex-col gap-basalt-layout lg:col-span-4">
           <Skeleton className="h-5 w-16" />
           {Array.from({ length: 4 }).map((_, i) => (
-            <div
-              key={i}
-              className="rounded-basalt-widget bg-basalt-secondary p-3 flex flex-col gap-2"
-            >
-              <div className="flex items-center gap-1.5">
-                <Skeleton className="h-4 w-4" />
-                <Skeleton className="h-3 w-16" />
+            <LayerCard key={i} padding="sm">
+              <div className="flex flex-col gap-basalt-space-lg">
+                <div className="flex items-center gap-basalt-space-lg">
+                  <Skeleton className="h-4 w-4" />
+                  <Skeleton className="h-3 w-16" />
+                </div>
+                <Skeleton className="h-4 w-32" />
               </div>
-              <Skeleton className="h-4 w-32" />
-            </div>
+            </LayerCard>
           ))}
-          <div className="rounded-basalt-widget bg-basalt-secondary p-3 flex flex-col gap-2">
-            <Skeleton className="h-3 w-16" />
-            <div className="flex items-center gap-2">
-              <Skeleton className="h-3 w-10" />
-              <Skeleton className="h-5 w-12 rounded-full" />
+          <LayerCard padding="sm">
+            <div className="flex flex-col gap-basalt-space-lg">
+              <Skeleton className="h-3 w-16" />
+              <div className="flex items-center gap-basalt-space-lg">
+                <Skeleton className="h-3 w-10" />
+                <Skeleton className="h-5 w-12 rounded-basalt-full" />
+              </div>
+              <div className="flex items-center gap-basalt-space-sm">
+                <Skeleton className="h-3 w-8" />
+                <Skeleton className="h-3 w-48" />
+              </div>
             </div>
-            <div className="flex items-center gap-1">
-              <Skeleton className="h-3 w-8" />
-              <Skeleton className="h-3 w-48" />
-            </div>
-          </div>
+          </LayerCard>
         </div>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-basalt-layout">
         <Skeleton className="h-3 w-40" />
         <Skeleton className="h-3 w-32" />
       </div>

@@ -120,7 +120,7 @@ export function ProjectWebhookPanel({
           </div>
         </LayerCard.Header>
         {promptText ? (
-          <CodeBlock attached copyable className="max-h-96 overflow-auto">
+          <CodeBlock attached copyable className="max-h-96">
             {promptText}
           </CodeBlock>
         ) : null}

@@ -157,7 +157,7 @@ export function CategoryManagement({ onCategoriesChanged }: CategoryManagementPr
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex max-h-96 flex-col gap-basalt-layout overflow-y-auto">
+        <div className="-mx-basalt-space-sm flex max-h-96 flex-col gap-basalt-layout overflow-y-auto px-basalt-space-sm py-basalt-space-sm">
           {loading ? (
             <div className="flex items-center justify-center py-basalt-layout-lg">
               <Loader2 className="h-4 w-4 animate-spin text-basalt-muted-foreground" />

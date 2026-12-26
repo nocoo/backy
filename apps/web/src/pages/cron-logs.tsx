@@ -1,8 +1,8 @@
-import { useEffect, useState, useCallback } from "react";
+import { Fragment, useEffect, useState, useCallback } from "react";
 import {
   Timer,
   Loader2,
-  ChevronLeft,
+  ChevronDown,
   ChevronRight,
   X,
   CheckCircle2,
@@ -13,11 +13,22 @@ import {
 } from "@nocoo/basalt/icons";
 import { toast } from "@nocoo/basalt/components/toast";
 import { apiFetch, ApiError } from "@/lib/api";
-import { generatePageNumbers, formatLogDate } from "@/lib/pagination";
-import { PageHeader } from "@nocoo/basalt/components/page-header";
-import { Button } from "@nocoo/basalt/components/button";
+import { formatLogDate } from "@/lib/pagination";
 import { Badge } from "@nocoo/basalt/components/badge";
+import { Banner } from "@nocoo/basalt/components/banner";
+import { Button } from "@nocoo/basalt/components/button";
+import { LayerCard } from "@nocoo/basalt/components/layer-card";
+import { PageHeader } from "@nocoo/basalt/components/page-header";
+import { Pagination } from "@nocoo/basalt/components/pagination";
 import { Skeleton } from "@nocoo/basalt/components/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@nocoo/basalt/components/table";
 import {
   Select,
   SelectContent,
@@ -64,13 +75,13 @@ function errorMessage(err: unknown, fallback: string): string {
 function StatusIcon({ status }: { status: CronLogEntry["status"] }) {
   switch (status) {
     case "success":
-      return <CheckCircle2 className="h-4 w-4 text-emerald-500" />;
+      return <CheckCircle2 className="h-4 w-4 text-basalt-success" aria-hidden="true" />;
     case "triggered":
-      return <Clock className="h-4 w-4 text-sky-500" />;
+      return <Clock className="h-4 w-4 text-basalt-info" aria-hidden="true" />;
     case "skipped":
-      return <SkipForward className="h-4 w-4 text-amber-500" />;
+      return <SkipForward className="h-4 w-4 text-basalt-warning" aria-hidden="true" />;
     case "failed":
-      return <XCircle className="h-4 w-4 text-basalt-destructive" />;
+      return <XCircle className="h-4 w-4 text-basalt-danger" aria-hidden="true" />;
   }
 }
 
@@ -78,60 +89,80 @@ function StatusBadge({ status }: { status: CronLogEntry["status"] }) {
   switch (status) {
     case "success":
       return (
-        <Badge tone="neutral" className="border-emerald-500/20 bg-emerald-500/10 text-emerald-600">
+        <Badge tone="success" dot>
           Success
         </Badge>
       );
     case "triggered":
       return (
-        <Badge tone="neutral" className="border-sky-500/20 bg-sky-500/10 text-sky-600">
+        <Badge tone="info" dot>
           Triggered
         </Badge>
       );
     case "skipped":
       return (
-        <Badge tone="neutral" className="border-amber-500/20 bg-amber-500/10 text-amber-600">
+        <Badge tone="warning" dot>
           Skipped
         </Badge>
       );
     case "failed":
-      return <Badge tone="danger">Failed</Badge>;
+      return (
+        <Badge tone="danger" dot>
+          Failed
+        </Badge>
+      );
   }
 }
 
 function CronLogDetail({ log }: { log: CronLogEntry }) {
   return (
-    <div className="mx-4 mb-1 rounded-b-lg border border-t-0 border-basalt-border bg-basalt-muted/30 px-4 py-3 text-sm">
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+    <div className="bg-basalt-card p-basalt-card text-basalt-base">
+      <div className="grid grid-cols-1 gap-basalt-layout-sm md:grid-cols-2">
         {log.response_code !== null && (
           <div>
-            <span className="mb-0.5 block text-xs text-basalt-muted-foreground">Response Code</span>
-            <span className="font-mono text-xs text-basalt-foreground">{log.response_code}</span>
+            <span className="mb-basalt-space-sm block text-basalt-sm text-basalt-muted-foreground">
+              Response Code
+            </span>
+            <span className="font-mono text-basalt-sm text-basalt-foreground">
+              {log.response_code}
+            </span>
           </div>
         )}
 
         {log.duration_ms !== null && (
           <div>
-            <span className="mb-0.5 block text-xs text-basalt-muted-foreground">Duration</span>
-            <span className="font-mono text-xs text-basalt-foreground">{log.duration_ms}ms</span>
+            <span className="mb-basalt-space-sm block text-basalt-sm text-basalt-muted-foreground">
+              Duration
+            </span>
+            <span className="font-mono text-basalt-sm text-basalt-foreground">
+              {log.duration_ms}ms
+            </span>
           </div>
         )}
 
         {log.error && (
           <div className="md:col-span-2">
-            <span className="mb-0.5 block text-xs text-basalt-muted-foreground">Error</span>
-            <span className="break-all text-xs text-basalt-destructive">{log.error}</span>
+            <span className="mb-basalt-space-sm block text-basalt-sm text-basalt-muted-foreground">
+              Error
+            </span>
+            <span className="break-all text-basalt-sm text-basalt-danger">{log.error}</span>
           </div>
         )}
 
         <div>
-          <span className="mb-0.5 block text-xs text-basalt-muted-foreground">Log ID</span>
-          <span className="font-mono text-xs text-basalt-foreground/60">{log.id}</span>
+          <span className="mb-basalt-space-sm block text-basalt-sm text-basalt-muted-foreground">
+            Log ID
+          </span>
+          <span className="font-mono text-basalt-sm text-basalt-muted-foreground">{log.id}</span>
         </div>
 
         <div>
-          <span className="mb-0.5 block text-xs text-basalt-muted-foreground">Project ID</span>
-          <span className="font-mono text-xs text-basalt-foreground/60">{log.project_id}</span>
+          <span className="mb-basalt-space-sm block text-basalt-sm text-basalt-muted-foreground">
+            Project ID
+          </span>
+          <span className="font-mono text-basalt-sm text-basalt-muted-foreground">
+            {log.project_id}
+          </span>
         </div>
       </div>
     </div>
@@ -240,33 +271,29 @@ export function CronLogsPage() {
   }
 
   return (
-    <div className="relative flex flex-col gap-4 md:gap-6">
+    <div className="relative flex flex-col gap-basalt-layout md:gap-basalt-layout-lg">
       <PageHeader
         title="Cron Logs"
         description={data ? `${data.total} log${data.total !== 1 ? "s" : ""} total` : "Loading..."}
         actions={
           data && data.total > 0 ? (
             <Button
-              variant="outline"
+              variant="destructive"
               size="sm"
+              icon={<Trash2 aria-hidden="true" />}
+              loading={deleting}
+              disabled={loading}
               onClick={() => void handleClearLogs()}
-              disabled={deleting || loading}
-              className="text-basalt-destructive"
             >
-              {deleting ? (
-                <Loader2 className="mr-basalt-space-md h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <Trash2 className="mr-basalt-space-md h-3.5 w-3.5" />
-              )}
               Clear
             </Button>
           ) : null
         }
       />
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-basalt-space-lg">
         <Select value={projectFilter} onValueChange={(v) => handleFilterChange("project", v)}>
-          <SelectTrigger className="h-9 w-[160px] text-sm">
+          <SelectTrigger className="w-44">
             <SelectValue placeholder="All Projects" />
           </SelectTrigger>
           <SelectContent>
@@ -280,7 +307,7 @@ export function CronLogsPage() {
         </Select>
 
         <Select value={statusFilter} onValueChange={(v) => handleFilterChange("status", v)}>
-          <SelectTrigger className="h-9 w-[140px] text-sm">
+          <SelectTrigger className="w-36">
             <SelectValue placeholder="All Status" />
           </SelectTrigger>
           <SelectContent>
@@ -293,13 +320,7 @@ export function CronLogsPage() {
         </Select>
 
         {hasFilters && (
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={clearFilters}
-            className="h-9 text-xs text-basalt-muted-foreground"
-          >
-            <X className="mr-1 h-3 w-3" />
+          <Button variant="ghost" size="sm" icon={<X aria-hidden="true" />} onClick={clearFilters}>
             Clear filters
           </Button>
         )}
@@ -308,162 +329,176 @@ export function CronLogsPage() {
       {loading && !data ? (
         <CronLogsListSkeleton />
       ) : error && !data ? (
-        <div className="rounded-lg border border-basalt-destructive/30 bg-basalt-destructive/5 p-6 text-center">
-          <p className="text-sm text-basalt-destructive">{error}</p>
-          <Button variant="outline" size="sm" className="mt-3" onClick={() => void fetchLogs()}>
-            Retry
-          </Button>
-        </div>
+        <Banner
+          tone="danger"
+          title="Failed to load cron logs"
+          description={error}
+          action={<Banner.Action onClick={() => void fetchLogs()}>Retry</Banner.Action>}
+        />
       ) : data && data.items.length === 0 ? (
-        <div className="rounded-lg border border-basalt-border bg-basalt-background/50 p-12 text-center">
-          <Timer className="mx-auto mb-3 h-10 w-10 text-basalt-muted-foreground/40" />
-          <p className="text-sm font-medium text-basalt-foreground">
-            {hasFilters ? "No cron logs match your filters" : "No cron logs yet"}
-          </p>
-          <p className="mt-1 text-sm text-basalt-muted-foreground">
-            {hasFilters
-              ? "Try adjusting your filters."
-              : "Cron logs will appear when auto-backup triggers run."}
-          </p>
-          {hasFilters && (
-            <Button variant="outline" size="sm" className="mt-3" onClick={clearFilters}>
-              Clear filters
-            </Button>
-          )}
-        </div>
+        <LayerCard>
+          <LayerCard.Empty
+            icon={<Timer className="h-8 w-8" />}
+            title={hasFilters ? "No cron logs match your filters" : "No cron logs yet"}
+            description={
+              hasFilters
+                ? "Try adjusting your filters."
+                : "Cron logs will appear when auto-backup triggers run."
+            }
+            {...(hasFilters
+              ? {
+                  action: (
+                    <Button variant="outline" size="sm" onClick={clearFilters}>
+                      Clear filters
+                    </Button>
+                  ),
+                }
+              : {})}
+          />
+        </LayerCard>
       ) : data ? (
         <>
-          <div className="hidden items-center gap-3 border-b border-basalt-border px-4 py-2 text-xs text-basalt-muted-foreground md:flex">
-            <div className="w-5 shrink-0" />
-            <div className="w-[90px] shrink-0">Status</div>
-            <div className="min-w-0 flex-1">Project</div>
-            <div className="w-[80px] shrink-0 text-right">Response</div>
-            <div className="w-[70px] shrink-0 text-right">Duration</div>
-            <div className="w-[130px] shrink-0">Date</div>
-          </div>
-
-          <div className="flex flex-col gap-1">
-            {data.items.map((log) => (
-              <div key={log.id}>
-                <button
-                  type="button"
-                  className={`flex w-full cursor-pointer flex-col gap-3 rounded-lg border px-4 py-3 text-left transition-colors md:flex-row md:items-center ${
-                    expandedId === log.id
-                      ? "border-basalt-primary/40 bg-basalt-primary/5"
-                      : log.status === "failed"
-                        ? "border-basalt-destructive/20 bg-basalt-destructive/5 hover:bg-basalt-destructive/10"
-                        : "border-basalt-border bg-basalt-background/50 hover:bg-basalt-muted/50"
-                  }`}
-                  onClick={() => setExpandedId(expandedId === log.id ? null : log.id)}
-                >
-                  <div className="flex min-w-0 flex-1 items-start gap-3 md:items-center">
-                    <div className="flex w-5 shrink-0 items-center justify-center pt-0.5 md:pt-0">
-                      <StatusIcon status={log.status} />
-                    </div>
-
-                    <div className="hidden w-[90px] shrink-0 md:block">
-                      <StatusBadge status={log.status} />
-                    </div>
-
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <div className="truncate text-sm font-medium text-basalt-foreground">
-                          {log.project_name ?? "Unknown"}
-                        </div>
-                        <div className="md:hidden">
-                          <StatusBadge status={log.status} />
-                        </div>
-                      </div>
-                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-basalt-muted-foreground md:hidden">
-                        <span className="font-mono">{log.response_code ?? "—"}</span>
-                        <span>{log.duration_ms !== null ? `${log.duration_ms}ms` : "—"}</span>
-                        <span>{formatLogDate(log.triggered_at)}</span>
-                      </div>
-                      {log.error && (
-                        <span className="mt-1 block truncate text-xs text-basalt-destructive">
-                          {log.error.length > 60 ? `${log.error.slice(0, 60)}...` : log.error}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="hidden w-[80px] shrink-0 text-right md:block">
-                    <span className="font-mono text-xs text-basalt-muted-foreground">
-                      {log.response_code ?? "—"}
-                    </span>
-                  </div>
-
-                  <div className="hidden w-[70px] shrink-0 text-right md:block">
-                    <span className="text-xs text-basalt-muted-foreground">
-                      {log.duration_ms !== null ? `${log.duration_ms}ms` : "—"}
-                    </span>
-                  </div>
-
-                  <div className="hidden w-[130px] shrink-0 md:block">
-                    <span className="whitespace-nowrap text-xs text-basalt-muted-foreground">
-                      {formatLogDate(log.triggered_at)}
-                    </span>
-                  </div>
-                </button>
-
-                {expandedId === log.id && <CronLogDetail log={log} />}
-              </div>
-            ))}
-          </div>
+          <LayerCard padding="none">
+            <div data-basalt-table-container data-edge="attached">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-10">
+                      <span className="sr-only">Expand</span>
+                    </TableHead>
+                    <TableHead className="hidden md:table-cell">Status</TableHead>
+                    <TableHead>Project</TableHead>
+                    <TableHead className="hidden md:table-cell" textAlign="end">
+                      Response
+                    </TableHead>
+                    <TableHead className="hidden md:table-cell" textAlign="end">
+                      Duration
+                    </TableHead>
+                    <TableHead className="hidden md:table-cell">Date</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {data.items.map((log) => {
+                    const isExpanded = expandedId === log.id;
+                    const toggle = () => setExpandedId(isExpanded ? null : log.id);
+                    return (
+                      <Fragment key={log.id}>
+                        <TableRow
+                          variant={isExpanded ? "selected" : "default"}
+                          className={
+                            !isExpanded && log.status === "failed"
+                              ? "cursor-pointer bg-basalt-danger-tint/40"
+                              : "cursor-pointer"
+                          }
+                          onClick={toggle}
+                        >
+                          <TableCell className="w-10">
+                            <Button
+                              variant="ghost"
+                              size="icon-sm"
+                              aria-expanded={isExpanded}
+                              aria-label={
+                                isExpanded ? "Collapse log details" : "Expand log details"
+                              }
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggle();
+                              }}
+                            >
+                              {isExpanded ? (
+                                <ChevronDown aria-hidden="true" />
+                              ) : (
+                                <ChevronRight aria-hidden="true" />
+                              )}
+                            </Button>
+                          </TableCell>
+                          <TableCell className="hidden md:table-cell">
+                            <div className="flex items-center gap-basalt-space-lg">
+                              <StatusIcon status={log.status} />
+                              <StatusBadge status={log.status} />
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-basalt-space-lg">
+                                <span className="md:hidden">
+                                  <StatusIcon status={log.status} />
+                                </span>
+                                <span className="truncate font-medium text-basalt-foreground">
+                                  {log.project_name ?? "Unknown"}
+                                </span>
+                                <span className="md:hidden">
+                                  <StatusBadge status={log.status} />
+                                </span>
+                              </div>
+                              <div className="mt-basalt-space-sm flex flex-wrap items-center gap-x-basalt-layout-sm gap-y-basalt-space-sm text-basalt-sm text-basalt-muted-foreground md:hidden">
+                                <span className="font-mono">{log.response_code ?? "—"}</span>
+                                <span>
+                                  {log.duration_ms !== null ? `${log.duration_ms}ms` : "—"}
+                                </span>
+                                <span>{formatLogDate(log.triggered_at)}</span>
+                              </div>
+                              {log.error && (
+                                <span className="mt-basalt-space-sm block truncate text-basalt-sm text-basalt-danger">
+                                  {log.error.length > 60
+                                    ? `${log.error.slice(0, 60)}...`
+                                    : log.error}
+                                </span>
+                              )}
+                            </div>
+                          </TableCell>
+                          <TableCell
+                            className="hidden font-mono text-basalt-muted-foreground md:table-cell"
+                            textAlign="end"
+                          >
+                            {log.response_code ?? "—"}
+                          </TableCell>
+                          <TableCell
+                            className="hidden tabular-nums text-basalt-muted-foreground md:table-cell"
+                            textAlign="end"
+                          >
+                            {log.duration_ms !== null ? `${log.duration_ms}ms` : "—"}
+                          </TableCell>
+                          <TableCell className="hidden whitespace-nowrap text-basalt-muted-foreground md:table-cell">
+                            {formatLogDate(log.triggered_at)}
+                          </TableCell>
+                        </TableRow>
+                        {isExpanded && (
+                          <TableRow>
+                            <TableCell colSpan={6} className="p-0">
+                              <CronLogDetail log={log} />
+                            </TableCell>
+                          </TableRow>
+                        )}
+                      </Fragment>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+          </LayerCard>
 
           {data.totalPages > 1 && (
-            <div className="flex items-center justify-between pt-2">
-              <span className="text-xs text-basalt-muted-foreground">
+            <div className="flex flex-wrap items-center justify-between gap-basalt-layout pt-basalt-space-lg">
+              <span className="text-basalt-sm text-basalt-muted-foreground">
                 Page {data.page} of {data.totalPages}
                 {" · "}
                 {data.total} log{data.total !== 1 ? "s" : ""}
               </span>
-              <div className="flex items-center gap-1">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  disabled={page <= 1 || loading}
-                >
-                  <ChevronLeft className="h-3.5 w-3.5" />
-                </Button>
-                {generatePageNumbers(data.page, data.totalPages).map((p, i) =>
-                  p === "..." ? (
-                    <span
-                      key={`ellipsis-${i}`}
-                      className="px-2 text-xs text-basalt-muted-foreground"
-                    >
-                      ...
-                    </span>
-                  ) : (
-                    <Button
-                      key={p}
-                      variant={p === page ? "default" : "outline"}
-                      size="sm"
-                      onClick={() => setPage(p)}
-                      disabled={loading}
-                      className="min-w-[32px]"
-                    >
-                      {p}
-                    </Button>
-                  ),
-                )}
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setPage((p) => Math.min(data.totalPages, p + 1))}
-                  disabled={page >= data.totalPages || loading}
-                >
-                  <ChevronRight className="h-3.5 w-3.5" />
-                </Button>
-              </div>
+              <Pagination
+                page={data.page}
+                pageCount={data.totalPages}
+                onPageChange={setPage}
+                showPageNumbers
+                disabled={loading}
+              />
             </div>
           )}
         </>
       ) : null}
 
       {loading && data && (
-        <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-basalt-background/50">
+        <div className="absolute inset-0 flex items-center justify-center rounded-basalt-card bg-basalt-background/50">
           <Loader2 className="h-5 w-5 animate-spin text-basalt-muted-foreground" />
         </div>
       )}
@@ -473,45 +508,36 @@ export function CronLogsPage() {
 
 function CronLogsListSkeleton() {
   return (
-    <>
-      <div className="hidden items-center gap-3 border-b border-basalt-border px-4 py-2 md:flex">
-        <Skeleton className="h-4 w-5" />
-        <Skeleton className="h-4 w-[90px]" />
-        <Skeleton className="h-4 max-w-[120px] flex-1" />
-        <Skeleton className="h-4 w-[80px]" />
-        <Skeleton className="h-4 w-[70px]" />
-        <Skeleton className="h-4 w-[130px]" />
-      </div>
-
-      <div className="flex flex-col gap-1">
+    <LayerCard>
+      <LayerCard.Body className="flex flex-col gap-basalt-layout-sm">
         {Array.from({ length: 10 }).map((_, i) => (
           <div
             key={i}
-            className="flex flex-col gap-3 rounded-lg border border-basalt-border bg-basalt-background/50 px-4 py-3 md:flex-row md:items-center"
+            className="flex items-center justify-between gap-basalt-layout border-b border-basalt-border pb-basalt-layout-sm last:border-b-0 last:pb-0"
           >
-            <div className="flex min-w-0 flex-1 items-start gap-3 md:items-center">
-              <Skeleton className="h-4 w-5 shrink-0" />
-              <Skeleton className="hidden h-5 w-[90px] shrink-0 rounded-full md:block" />
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
+            <div className="flex min-w-0 flex-1 items-center gap-basalt-layout-sm">
+              <Skeleton className="h-7 w-7 shrink-0" />
+              <Skeleton className="hidden h-5 w-20 shrink-0 rounded-basalt-full md:block" />
+              <div className="flex min-w-0 flex-1 flex-col gap-basalt-space-sm">
+                <div className="flex flex-wrap items-center gap-basalt-space-lg">
                   <Skeleton className="h-4 w-28" />
-                  <Skeleton className="h-5 w-16 rounded-full md:hidden" />
+                  <Skeleton className="h-5 w-16 rounded-basalt-full md:hidden" />
                 </div>
-                <div className="mt-1 flex items-center gap-3 md:hidden">
+                <div className="flex items-center gap-basalt-layout-sm md:hidden">
                   <Skeleton className="h-3 w-12" />
                   <Skeleton className="h-3 w-14" />
                   <Skeleton className="h-3 w-24" />
                 </div>
               </div>
             </div>
-            <div className="hidden items-center gap-3 md:flex">
-              <Skeleton className="h-3 w-[80px]" />
-              <Skeleton className="h-3 w-[70px]" />
-              <Skeleton className="h-3 w-[130px]" />
+            <div className="hidden items-center gap-basalt-layout-sm md:flex">
+              <Skeleton className="h-3 w-16" />
+              <Skeleton className="h-3 w-16" />
+              <Skeleton className="h-3 w-32" />
             </div>
           </div>
         ))}
-      </div>
-    </>
+      </LayerCard.Body>
+    </LayerCard>
   );
 }
