@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { Loader2 } from "@nocoo/basalt/icons";
 import { apiFetch, ApiError } from "@/lib/api";
 import { Button } from "@nocoo/basalt/components/button";
 import { Input } from "@nocoo/basalt/components/input";
@@ -65,7 +64,7 @@ export function ProjectNewPage() {
       />
       <LayerCard>
         <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-basalt-layout">
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-basalt-space-lg">
             <Label htmlFor="name">Name</Label>
             <Input
               id="name"
@@ -78,10 +77,10 @@ export function ProjectNewPage() {
             />
           </div>
 
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-basalt-space-lg">
             <Label htmlFor="description">
               Description{" "}
-              <span className="text-basalt-muted-foreground font-normal">(optional)</span>
+              <span className="font-normal text-basalt-muted-foreground">(optional)</span>
             </Label>
             <Textarea
               id="description"
@@ -94,11 +93,10 @@ export function ProjectNewPage() {
             />
           </div>
 
-          {error && <p className="text-sm text-basalt-destructive">{error}</p>}
+          {error && <p className="text-basalt-sm text-basalt-danger">{error}</p>}
 
-          <div className="flex items-center gap-3 pt-1">
-            <Button type="submit" disabled={saving || !name.trim()}>
-              {saving && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
+          <div className="flex items-center gap-basalt-layout-sm pt-basalt-space-sm">
+            <Button type="submit" loading={saving} disabled={!name.trim()}>
               Create Project
             </Button>
             <Button type="button" variant="outline" onClick={() => navigate(-1)} disabled={saving}>

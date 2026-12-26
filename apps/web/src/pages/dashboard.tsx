@@ -3,10 +3,11 @@ import useSWR from "swr";
 import { Archive } from "@nocoo/basalt/icons";
 import { swrFetcher } from "@/lib/api";
 import { formatBytes, formatDate } from "@/lib/format";
-import { Skeleton } from "@nocoo/basalt/components/skeleton";
 import { Badge } from "@nocoo/basalt/components/badge";
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
+import { Skeleton } from "@nocoo/basalt/components/skeleton";
+import { StatCard, StatGrid } from "@nocoo/basalt/components/stat-card";
 import { BackupsByProjectChart, StorageByProjectChart } from "@/components/charts/project-charts";
 import { DailyBackupsChart } from "@/components/charts/activity-chart";
 import { CronActivityChart, type DailyCronStat } from "@/components/charts/cron-chart";
@@ -61,146 +62,133 @@ export function DashboardPage() {
   const recentBackups = backups.data?.items ?? [];
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-basalt-layout-lg">
       <PageHeader title="Dashboard" description="Overview of your backup activity" />
 
       {loading ? (
         <DashboardSkeleton />
       ) : (
         <>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            <StatsCard label="Total Projects" value={String(stats.data?.totalProjects ?? 0)} />
-            <StatsCard label="Total Backups" value={String(stats.data?.totalBackups ?? 0)} />
-            <StatsCard
-              label="Storage Used"
+          <StatGrid columns={3}>
+            <StatCard title="Total Projects" value={stats.data?.totalProjects ?? 0} />
+            <StatCard title="Total Backups" value={stats.data?.totalBackups ?? 0} />
+            <StatCard
+              title="Storage Used"
               value={formatBytes(stats.data?.totalStorageBytes ?? 0)}
             />
-          </div>
+          </StatGrid>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4" style={{ animationDelay: "80ms" }}>
+          <div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-2">
             <BackupsByProjectChart data={charts.data?.projectStats ?? []} />
             <StorageByProjectChart data={charts.data?.projectStats ?? []} />
           </div>
 
-          <div
-            className="grid grid-cols-1 lg:grid-cols-2 gap-4"
-            style={{ animationDelay: "160ms" }}
-          >
+          <div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-2">
             <DailyBackupsChart data={charts.data?.dailyBackups ?? []} />
             <CronActivityChart data={charts.data?.cronStats ?? []} />
           </div>
 
-          <div className="" style={{ animationDelay: "240ms" }}>
-            <h2 className="text-sm font-medium text-basalt-muted-foreground mb-3">
-              Recent Backups
-            </h2>
+          <LayerCard>
+            <LayerCard.Header>
+              <LayerCard.Title asChild>
+                <h2>Recent Backups</h2>
+              </LayerCard.Title>
+            </LayerCard.Header>
             {recentBackups.length === 0 ? (
-              <div className="rounded-lg border border-basalt-border bg-basalt-background/50 p-8 text-center">
-                <p className="text-sm text-basalt-muted-foreground">
-                  No backups yet. Create a project and configure your AI agent to start sending
-                  backups.
-                </p>
-              </div>
+              <LayerCard.Empty
+                icon={<Archive className="h-8 w-8" />}
+                title="No backups yet"
+                description="Create a project and configure your AI agent to start sending backups."
+              />
             ) : (
-              <div className="flex flex-col gap-2">
+              <LayerCard.Body className="flex flex-col gap-basalt-space-lg">
                 {recentBackups.map((backup) => (
                   <Link
                     key={backup.id}
                     to={`/projects/${backup.project_id}`}
-                    className="flex items-center justify-between rounded-lg border border-basalt-border bg-basalt-background/50 px-4 py-3 transition-colors hover:bg-basalt-accent/50"
+                    className="flex items-center justify-between gap-basalt-layout-sm rounded-basalt-md border border-basalt-border bg-basalt-card px-basalt-card py-basalt-card-sm transition-colors hover:bg-basalt-hover"
                   >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-basalt-primary/10 text-basalt-primary">
-                        <Archive className="h-3.5 w-3.5" />
+                    <div className="flex min-w-0 items-center gap-basalt-layout-sm">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-basalt-md bg-basalt-primary/10 text-basalt-primary">
+                        <Archive className="h-4 w-4" aria-hidden="true" />
                       </div>
                       <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-medium text-basalt-foreground truncate">
+                        <div className="flex flex-wrap items-center gap-basalt-space-lg">
+                          <span className="truncate text-basalt-base font-medium text-basalt-foreground">
                             {backup.project_name}
                           </span>
                           {backup.environment && <Badge tone="neutral">{backup.environment}</Badge>}
                           {backup.tag && <Badge variant="outline">{backup.tag}</Badge>}
                         </div>
-                        <span className="text-xs text-basalt-muted-foreground">
+                        <span className="text-basalt-sm text-basalt-muted-foreground">
                           {formatDate(backup.created_at)}
                         </span>
                       </div>
                     </div>
-                    <span className="text-xs text-basalt-muted-foreground shrink-0 ml-3">
+                    <span className="shrink-0 text-basalt-sm text-basalt-muted-foreground">
                       {formatBytes(backup.file_size)}
                     </span>
                   </Link>
                 ))}
-              </div>
+              </LayerCard.Body>
             )}
-          </div>
+          </LayerCard>
         </>
       )}
     </div>
   );
 }
 
-function StatsCard({ label, value }: { label: string; value: string }) {
-  return (
-    <LayerCard>
-      <p className="text-basalt-sm font-medium text-basalt-muted-foreground">{label}</p>
-      <p className="mt-basalt-space-sm text-basalt-3xl font-semibold text-basalt-foreground">
-        {value}
-      </p>
-    </LayerCard>
-  );
-}
-
 function DashboardSkeleton() {
   return (
     <>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        {Array.from({ length: 3 }).map((_, i) => (
-          <div
-            key={i}
-            className="rounded-lg border border-basalt-border bg-basalt-background/50 p-4"
-          >
-            <Skeleton className="h-3 w-24 mb-2" />
-            <Skeleton className="h-7 w-16" />
-          </div>
-        ))}
-      </div>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <StatGrid columns={3}>
+        <StatCard title="Total Projects" loading />
+        <StatCard title="Total Backups" loading />
+        <StatCard title="Storage Used" loading />
+      </StatGrid>
+      <div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-2">
         {Array.from({ length: 2 }).map((_, i) => (
-          <div key={i} className="rounded-basalt-card bg-basalt-secondary p-6">
-            <Skeleton className="h-4 w-32 mb-1" />
-            <Skeleton className="h-3 w-48 mb-4" />
-            <Skeleton className="h-[200px] w-full rounded-md" />
-          </div>
+          <LayerCard key={i}>
+            <LayerCard.Body className="flex flex-col gap-basalt-space-lg">
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="h-3 w-48" />
+              <Skeleton className="h-basalt-56 w-full" />
+            </LayerCard.Body>
+          </LayerCard>
         ))}
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-2">
         {Array.from({ length: 2 }).map((_, i) => (
-          <div key={i} className="rounded-basalt-card bg-basalt-secondary p-6">
-            <Skeleton className="h-4 w-32 mb-1" />
-            <Skeleton className="h-3 w-48 mb-4" />
-            <Skeleton className="h-[200px] w-full rounded-md" />
-          </div>
+          <LayerCard key={i}>
+            <LayerCard.Body className="flex flex-col gap-basalt-space-lg">
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="h-3 w-48" />
+              <Skeleton className="h-basalt-56 w-full" />
+            </LayerCard.Body>
+          </LayerCard>
         ))}
       </div>
-      <div>
-        <Skeleton className="h-3 w-28 mb-3" />
-        <div className="flex flex-col gap-2">
+      <LayerCard>
+        <LayerCard.Header>
+          <Skeleton className="h-4 w-32" />
+        </LayerCard.Header>
+        <LayerCard.Body className="flex flex-col gap-basalt-space-lg">
           {Array.from({ length: 3 }).map((_, i) => (
             <div
               key={i}
-              className="flex items-center gap-3 rounded-lg border border-basalt-border bg-basalt-background/50 px-4 py-3"
+              className="flex items-center gap-basalt-layout-sm rounded-basalt-md border border-basalt-border bg-basalt-card px-basalt-card py-basalt-card-sm"
             >
-              <Skeleton className="h-8 w-8 rounded-lg" />
-              <div className="flex-1">
-                <Skeleton className="h-4 w-32 mb-1" />
+              <Skeleton className="h-8 w-8 shrink-0" />
+              <div className="flex flex-1 flex-col gap-basalt-space-sm">
+                <Skeleton className="h-4 w-32" />
                 <Skeleton className="h-3 w-24" />
               </div>
               <Skeleton className="h-3 w-12" />
             </div>
           ))}
-        </div>
-      </div>
+        </LayerCard.Body>
+      </LayerCard>
     </>
   );
 }

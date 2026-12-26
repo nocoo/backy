@@ -1,17 +1,20 @@
 import { useEffect, useState, useCallback } from "react";
 import { useParams, useNavigate } from "react-router";
-import { Trash2, Loader2, Eye, EyeOff, Timer, Play } from "@nocoo/basalt/icons";
+import { Trash2, Timer, Play } from "@nocoo/basalt/icons";
 import { toast } from "@nocoo/basalt/components/toast";
 import { apiFetch, ApiError } from "@/lib/api";
 import { formatBytes, formatDate } from "@/lib/format";
+import { Banner } from "@nocoo/basalt/components/banner";
 import { Button } from "@nocoo/basalt/components/button";
 import { Input } from "@nocoo/basalt/components/input";
-import { Textarea } from "@nocoo/basalt/components/textarea";
 import { Label } from "@nocoo/basalt/components/label";
-import { Switch } from "@nocoo/basalt/components/switch";
-import { Skeleton } from "@nocoo/basalt/components/skeleton";
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
+import { SegmentControl } from "@nocoo/basalt/components/segment-control";
+import { SensitiveInput } from "@nocoo/basalt/components/sensitive-input";
+import { Skeleton } from "@nocoo/basalt/components/skeleton";
+import { Switch } from "@nocoo/basalt/components/switch";
+import { Textarea } from "@nocoo/basalt/components/textarea";
 import {
   Dialog,
   DialogContent,
@@ -73,6 +76,12 @@ interface BackupListResponse {
   totalPages: number;
 }
 
+const AUTO_BACKUP_INTERVAL_OPTIONS = [
+  { value: "1", label: "Every hour" },
+  { value: "12", label: "Every 12 hours" },
+  { value: "24", label: "Every 24 hours" },
+] as const;
+
 function errorMessage(err: unknown, fallback: string): string {
   if (err instanceof ApiError) {
     const body = err.body as { error?: string } | null;
@@ -106,7 +115,6 @@ export function ProjectDetailPage() {
   const [autoBackupHeaderKey, setAutoBackupHeaderKey] = useState("");
   const [autoBackupHeaderValue, setAutoBackupHeaderValue] = useState("");
   const [userHasModifiedHeaders, setUserHasModifiedHeaders] = useState(false);
-  const [headerValueVisible, setHeaderValueVisible] = useState(false);
   const [testingTrigger, setTestingTrigger] = useState(false);
 
   const [categories, setCategories] = useState<Category[]>([]);
@@ -387,12 +395,13 @@ export function ProjectDetailPage() {
 
   if (error && !project) {
     return (
-      <div className="rounded-lg border border-basalt-destructive/30 bg-basalt-destructive/5 p-6 text-center">
-        <p className="text-sm text-basalt-destructive">{error}</p>
-        <Button variant="outline" size="sm" className="mt-3" onClick={() => navigate("/projects")}>
-          Back to Projects
-        </Button>
-      </div>
+      <Banner
+        tone="danger"
+        title={error}
+        action={
+          <Banner.Action onClick={() => navigate("/projects")}>Back to Projects</Banner.Action>
+        }
+      />
     );
   }
 
@@ -401,7 +410,7 @@ export function ProjectDetailPage() {
   const webhookUrl = `${window.location.origin}/api/webhook/${project.id}`;
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-basalt-layout-lg">
       <PageHeader
         title="Project Settings"
         description="Configure your project and manage its webhook integration."
@@ -429,48 +438,59 @@ export function ProjectDetailPage() {
       />
 
       {dirty && (
-        <div className="flex items-center gap-3 rounded-lg border border-basalt-primary/20 bg-basalt-primary/5 px-4 py-3">
-          <p className="text-sm text-basalt-muted-foreground flex-1">You have unsaved changes.</p>
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => {
-              setName(project.name);
-              setDescription(project.description ?? "");
-              setAllowedIps(project.allowed_ips ?? "");
-              setCategoryId(project.category_id);
-              setAutoBackupEnabled(project.auto_backup_enabled);
-              setAutoBackupInterval(project.auto_backup_interval);
-              setAutoBackupWebhook(project.auto_backup_webhook ?? "");
-              setAutoBackupHeaderKey("");
-              setAutoBackupHeaderValue("");
-              setUserHasModifiedHeaders(false);
-              setIpError(null);
-            }}
-            disabled={saving}
-          >
-            Reset
-          </Button>
-          <Button size="sm" onClick={() => void handleSave()} disabled={saving || !name.trim()}>
-            {saving && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
-            Save Changes
-          </Button>
-        </div>
+        <Banner
+          tone="info"
+          description="You have unsaved changes."
+          action={
+            <div className="flex items-center gap-basalt-space-lg">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setName(project.name);
+                  setDescription(project.description ?? "");
+                  setAllowedIps(project.allowed_ips ?? "");
+                  setCategoryId(project.category_id);
+                  setAutoBackupEnabled(project.auto_backup_enabled);
+                  setAutoBackupInterval(project.auto_backup_interval);
+                  setAutoBackupWebhook(project.auto_backup_webhook ?? "");
+                  setAutoBackupHeaderKey("");
+                  setAutoBackupHeaderValue("");
+                  setUserHasModifiedHeaders(false);
+                  setIpError(null);
+                }}
+                disabled={saving}
+              >
+                Reset
+              </Button>
+              <Button
+                size="sm"
+                loading={saving}
+                onClick={() => void handleSave()}
+                disabled={!name.trim()}
+              >
+                Save Changes
+              </Button>
+            </div>
+          }
+        />
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="flex flex-col gap-6">
+      <div className="grid grid-cols-1 gap-basalt-layout-lg lg:grid-cols-2">
+        <div className="flex flex-col gap-basalt-layout-lg">
           <LayerCard>
             <LayerCard.Header>
               <div>
-                <h2 className="text-basalt-lg font-semibold">General</h2>
-                <p className="text-basalt-sm text-basalt-muted-foreground">
+                <LayerCard.Title asChild>
+                  <h2>General</h2>
+                </LayerCard.Title>
+                <LayerCard.Description>
                   Basic project information and access control.
-                </p>
+                </LayerCard.Description>
               </div>
             </LayerCard.Header>
-            <LayerCard.Body className="flex flex-col gap-4">
-              <div className="flex flex-col gap-2">
+            <LayerCard.Body className="flex flex-col gap-basalt-layout">
+              <div className="flex flex-col gap-basalt-space-lg">
                 <Label htmlFor="name">Name</Label>
                 <Input
                   id="name"
@@ -481,10 +501,10 @@ export function ProjectDetailPage() {
                 />
               </div>
 
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-basalt-space-lg">
                 <Label htmlFor="description">
                   Description{" "}
-                  <span className="text-basalt-muted-foreground font-normal">(optional)</span>
+                  <span className="font-normal text-basalt-muted-foreground">(optional)</span>
                 </Label>
                 <Textarea
                   id="description"
@@ -496,10 +516,10 @@ export function ProjectDetailPage() {
                 />
               </div>
 
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-basalt-space-lg">
                 <Label>
                   Category{" "}
-                  <span className="text-basalt-muted-foreground font-normal">(optional)</span>
+                  <span className="font-normal text-basalt-muted-foreground">(optional)</span>
                 </Label>
                 <Select
                   value={categoryId ?? "__none__"}
@@ -515,8 +535,12 @@ export function ProjectDetailPage() {
                       const Icon = getCategoryIcon(cat.icon);
                       return (
                         <SelectItem key={cat.id} value={cat.id}>
-                          <span className="flex items-center gap-2">
-                            <Icon className="h-3.5 w-3.5" style={{ color: cat.color }} />
+                          <span className="flex items-center gap-basalt-space-lg">
+                            <Icon
+                              className="h-4 w-4"
+                              style={{ color: cat.color }}
+                              aria-hidden="true"
+                            />
                             {cat.name}
                           </span>
                         </SelectItem>
@@ -526,10 +550,10 @@ export function ProjectDetailPage() {
                 </Select>
               </div>
 
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-basalt-space-lg">
                 <Label htmlFor="allowed-ips">
                   Allowed IP Ranges{" "}
-                  <span className="text-basalt-muted-foreground font-normal">(optional)</span>
+                  <span className="font-normal text-basalt-muted-foreground">(optional)</span>
                 </Label>
                 <Textarea
                   id="allowed-ips"
@@ -542,11 +566,11 @@ export function ProjectDetailPage() {
                   rows={2}
                   disabled={saving}
                 />
-                <p className="text-xs text-basalt-muted-foreground">
+                <p className="text-basalt-sm text-basalt-muted-foreground">
                   Comma-separated list of IP or CIDR ranges allowed to send backups via webhook.
                   Leave empty to allow all.
                 </p>
-                {ipError && <p className="text-xs text-basalt-destructive">{ipError}</p>}
+                {ipError && <p className="text-basalt-sm text-basalt-danger">{ipError}</p>}
               </div>
             </LayerCard.Body>
           </LayerCard>
@@ -554,17 +578,19 @@ export function ProjectDetailPage() {
           <LayerCard>
             <LayerCard.Header>
               <div>
-                <h2 className="flex items-center gap-2 text-basalt-lg font-semibold">
-                  <Timer className="h-4 w-4" />
-                  Auto Backup
-                </h2>
-                <p className="text-basalt-sm text-basalt-muted-foreground">
+                <LayerCard.Title asChild>
+                  <h2 className="flex items-center gap-basalt-space-lg">
+                    <Timer className="h-4 w-4" aria-hidden="true" />
+                    Auto Backup
+                  </h2>
+                </LayerCard.Title>
+                <LayerCard.Description>
                   Automatically trigger backups on a schedule by calling an external webhook.
-                </p>
+                </LayerCard.Description>
               </div>
             </LayerCard.Header>
-            <LayerCard.Body className="flex flex-col gap-4">
-              <div className="flex items-center gap-3">
+            <LayerCard.Body className="flex flex-col gap-basalt-layout">
+              <div className="flex items-center gap-basalt-layout-sm">
                 <Label htmlFor="auto-backup-toggle" className="flex-1">
                   Enable Auto Backup
                 </Label>
@@ -578,25 +604,20 @@ export function ProjectDetailPage() {
 
               {autoBackupEnabled === 1 && (
                 <>
-                  <div className="flex flex-col gap-2">
+                  <div className="flex flex-col gap-basalt-space-lg">
                     <Label>Interval</Label>
-                    <Select
+                    <SegmentControl
+                      appearance="surface"
+                      fullWidth
+                      aria-label="Auto backup interval"
                       value={String(autoBackupInterval)}
                       onValueChange={(v) => setAutoBackupInterval(Number(v))}
                       disabled={saving}
-                    >
-                      <SelectTrigger className="w-full">
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="1">Every hour</SelectItem>
-                        <SelectItem value="12">Every 12 hours</SelectItem>
-                        <SelectItem value="24">Every 24 hours</SelectItem>
-                      </SelectContent>
-                    </Select>
+                      options={AUTO_BACKUP_INTERVAL_OPTIONS}
+                    />
                   </div>
 
-                  <div className="flex flex-col gap-2">
+                  <div className="flex flex-col gap-basalt-space-lg">
                     <Label htmlFor="ab-webhook">Webhook URL</Label>
                     <Input
                       id="ab-webhook"
@@ -606,15 +627,15 @@ export function ProjectDetailPage() {
                       placeholder="https://your-saas.com/api/backup/trigger"
                       disabled={saving}
                     />
-                    <p className="text-xs text-basalt-muted-foreground">
+                    <p className="text-basalt-sm text-basalt-muted-foreground">
                       The external endpoint to call when triggering a backup.
                     </p>
                   </div>
 
-                  <div className="flex flex-col gap-2">
+                  <div className="flex flex-col gap-basalt-space-lg">
                     <Label htmlFor="ab-header-key">
                       Auth Header Name{" "}
-                      <span className="text-basalt-muted-foreground font-normal">(optional)</span>
+                      <span className="font-normal text-basalt-muted-foreground">(optional)</span>
                     </Label>
                     <Input
                       id="ab-header-key"
@@ -628,68 +649,53 @@ export function ProjectDetailPage() {
                     />
                   </div>
 
-                  <div className="flex flex-col gap-2">
+                  <div className="flex flex-col gap-basalt-space-lg">
                     <Label htmlFor="ab-header-value">
                       Auth Header Value{" "}
-                      <span className="text-basalt-muted-foreground font-normal">(optional)</span>
+                      <span className="font-normal text-basalt-muted-foreground">(optional)</span>
                     </Label>
-                    <div className="flex items-center gap-2">
-                      <Input
-                        id="ab-header-value"
-                        type={headerValueVisible ? "text" : "password"}
-                        value={autoBackupHeaderValue}
-                        onChange={(e) => {
-                          setAutoBackupHeaderValue(e.target.value);
-                          if (!userHasModifiedHeaders) setUserHasModifiedHeaders(true);
-                        }}
-                        placeholder="Your API key or token"
-                        disabled={saving}
-                        className="flex-1"
-                      />
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        aria-label={
-                          headerValueVisible ? "Hide auth header value" : "Show auth header value"
-                        }
-                        onClick={() => setHeaderValueVisible(!headerValueVisible)}
-                        className="shrink-0"
-                      >
-                        {headerValueVisible ? (
-                          <EyeOff className="h-3.5 w-3.5" />
-                        ) : (
-                          <Eye className="h-3.5 w-3.5" />
-                        )}
-                      </Button>
-                    </div>
+                    <SensitiveInput
+                      id="ab-header-value"
+                      revealLabel="Show auth header value"
+                      hideLabel="Hide auth header value"
+                      value={autoBackupHeaderValue}
+                      onChange={(e) => {
+                        setAutoBackupHeaderValue(e.target.value);
+                        if (!userHasModifiedHeaders) setUserHasModifiedHeaders(true);
+                      }}
+                      placeholder="Your API key or token"
+                      disabled={saving}
+                    />
                   </div>
-
-                  {project.auto_backup_enabled === 1 && project.auto_backup_webhook && !dirty && (
-                    <div className="flex items-center gap-3 rounded-lg border border-basalt-border bg-basalt-muted/30 px-4 py-3">
-                      <div className="flex-1">
-                        <p className="text-sm font-medium text-basalt-foreground">Test Trigger</p>
-                        <p className="text-xs text-basalt-muted-foreground">
-                          Manually fire the webhook once. The result will appear in Cron Logs.
-                        </p>
-                      </div>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => void handleTestTrigger()}
-                        disabled={testingTrigger}
-                      >
-                        {testingTrigger ? (
-                          <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
-                        ) : (
-                          <Play className="h-3.5 w-3.5 mr-1.5" />
-                        )}
-                        {testingTrigger ? "Triggering..." : "Test Now"}
-                      </Button>
-                    </div>
-                  )}
                 </>
               )}
             </LayerCard.Body>
+            {autoBackupEnabled === 1 &&
+              project.auto_backup_enabled === 1 &&
+              project.auto_backup_webhook &&
+              !dirty && (
+                <LayerCard.Well>
+                  <div className="flex items-center justify-between gap-basalt-layout-sm">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-basalt-base font-medium text-basalt-foreground">
+                        Test Trigger
+                      </p>
+                      <p className="text-basalt-sm text-basalt-muted-foreground">
+                        Manually fire the webhook once. The result will appear in Cron Logs.
+                      </p>
+                    </div>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      icon={<Play aria-hidden="true" />}
+                      loading={testingTrigger}
+                      onClick={() => void handleTestTrigger()}
+                    >
+                      {testingTrigger ? "Triggering..." : "Test Now"}
+                    </Button>
+                  </div>
+                </LayerCard.Well>
+              )}
           </LayerCard>
         </div>
 
@@ -724,17 +730,23 @@ export function ProjectDetailPage() {
       <LayerCard outlined>
         <LayerCard.Header>
           <div>
-            <h2 className="text-basalt-lg font-semibold text-basalt-destructive">Danger Zone</h2>
-            <p className="text-basalt-sm text-basalt-muted-foreground">
+            <LayerCard.Title asChild>
+              <h2 className="text-basalt-danger">Danger Zone</h2>
+            </LayerCard.Title>
+            <LayerCard.Description>
               Deleting a project will permanently remove all associated backups.
-            </p>
+            </LayerCard.Description>
           </div>
         </LayerCard.Header>
         <LayerCard.Body>
           <Dialog open={deleteOpen} onOpenChange={setDeleteOpen}>
             <DialogTrigger asChild>
-              <Button variant="destructive" size="sm" className="w-fit">
-                <Trash2 className="h-3.5 w-3.5 mr-1.5" />
+              <Button
+                variant="destructive"
+                size="sm"
+                icon={<Trash2 aria-hidden="true" />}
+                className="w-fit"
+              >
                 Delete Project
               </Button>
             </DialogTrigger>
@@ -752,10 +764,9 @@ export function ProjectDetailPage() {
                 </Button>
                 <Button
                   variant="destructive"
+                  loading={deleting}
                   onClick={() => void handleDelete()}
-                  disabled={deleting}
                 >
-                  {deleting && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
                   Delete
                 </Button>
               </DialogFooter>
@@ -769,109 +780,125 @@ export function ProjectDetailPage() {
 
 function ProjectDetailSkeleton() {
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <Skeleton className="h-6 w-40 mb-2" />
+    <div className="flex flex-col gap-basalt-layout-lg">
+      <div className="flex items-center justify-between gap-basalt-layout">
+        <div className="flex flex-col gap-basalt-space-lg">
+          <Skeleton className="h-6 w-40" />
           <Skeleton className="h-4 w-72" />
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-basalt-layout">
           <Skeleton className="h-3 w-24" />
           <Skeleton className="h-3 w-24" />
           <Skeleton className="h-3 w-32" />
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="flex flex-col gap-6">
-          <div className="rounded-basalt-card bg-basalt-secondary p-6">
-            <Skeleton className="h-5 w-24 mb-1" />
-            <Skeleton className="h-3 w-64 mb-6" />
-            <div className="flex flex-col gap-4">
-              <div className="flex flex-col gap-2">
+      <div className="grid grid-cols-1 gap-basalt-layout-lg lg:grid-cols-2">
+        <div className="flex flex-col gap-basalt-layout-lg">
+          <LayerCard>
+            <LayerCard.Body className="flex flex-col gap-basalt-layout">
+              <div className="flex flex-col gap-basalt-space-sm">
+                <Skeleton className="h-5 w-24" />
+                <Skeleton className="h-3 w-64" />
+              </div>
+              <div className="flex flex-col gap-basalt-space-lg">
                 <Skeleton className="h-3 w-12" />
-                <Skeleton className="h-9 w-full rounded-md" />
+                <Skeleton className="h-9 w-full" />
               </div>
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-basalt-space-lg">
                 <Skeleton className="h-3 w-32" />
-                <Skeleton className="h-20 w-full rounded-md" />
+                <Skeleton className="h-20 w-full" />
               </div>
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-basalt-space-lg">
                 <Skeleton className="h-3 w-28" />
-                <Skeleton className="h-9 w-full rounded-md" />
+                <Skeleton className="h-9 w-full" />
               </div>
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-basalt-space-lg">
                 <Skeleton className="h-3 w-36" />
-                <Skeleton className="h-14 w-full rounded-md" />
+                <Skeleton className="h-14 w-full" />
                 <Skeleton className="h-3 w-80" />
               </div>
-            </div>
-          </div>
+            </LayerCard.Body>
+          </LayerCard>
 
-          <div className="rounded-basalt-card bg-basalt-secondary p-6">
-            <div className="flex items-center gap-2 mb-1">
-              <Skeleton className="h-4 w-4" />
-              <Skeleton className="h-5 w-24" />
-            </div>
-            <Skeleton className="h-3 w-72 mb-6" />
-            <div className="flex items-center justify-between">
-              <Skeleton className="h-4 w-36" />
-              <Skeleton className="h-6 w-11 rounded-full" />
-            </div>
-          </div>
+          <LayerCard>
+            <LayerCard.Body className="flex flex-col gap-basalt-layout">
+              <div className="flex flex-col gap-basalt-space-sm">
+                <div className="flex items-center gap-basalt-space-lg">
+                  <Skeleton className="h-4 w-4" />
+                  <Skeleton className="h-5 w-24" />
+                </div>
+                <Skeleton className="h-3 w-72" />
+              </div>
+              <div className="flex items-center justify-between">
+                <Skeleton className="h-4 w-36" />
+                <Skeleton className="h-5 w-9 rounded-basalt-full" />
+              </div>
+            </LayerCard.Body>
+          </LayerCard>
         </div>
 
-        <div className="rounded-basalt-card bg-basalt-secondary p-6">
-          <Skeleton className="h-5 w-32 mb-1" />
-          <Skeleton className="h-3 w-64 mb-6" />
-          <div className="flex flex-col gap-4">
-            <div className="flex flex-col gap-2">
-              <Skeleton className="h-3 w-20" />
-              <Skeleton className="h-9 w-full rounded-md" />
+        <LayerCard>
+          <LayerCard.Body className="flex flex-col gap-basalt-layout">
+            <div className="flex flex-col gap-basalt-space-sm">
+              <Skeleton className="h-5 w-32" />
+              <Skeleton className="h-3 w-64" />
             </div>
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-basalt-space-lg">
+              <Skeleton className="h-3 w-20" />
+              <Skeleton className="h-9 w-full" />
+            </div>
+            <div className="flex flex-col gap-basalt-space-lg">
               <Skeleton className="h-3 w-28" />
-              <Skeleton className="h-9 w-full rounded-md" />
+              <Skeleton className="h-9 w-full" />
               <Skeleton className="h-3 w-56" />
             </div>
-            <div className="flex gap-2">
-              <Skeleton className="h-8 w-32 rounded-md" />
-              <Skeleton className="h-8 w-32 rounded-md" />
+            <div className="flex gap-basalt-space-lg">
+              <Skeleton className="h-8 w-32" />
+              <Skeleton className="h-8 w-32" />
             </div>
-          </div>
-        </div>
+          </LayerCard.Body>
+        </LayerCard>
       </div>
 
-      <div className="rounded-basalt-card bg-basalt-secondary p-6">
-        <Skeleton className="h-5 w-32 mb-1" />
-        <Skeleton className="h-3 w-48 mb-4" />
-        <div className="flex flex-col gap-2">
+      <LayerCard>
+        <LayerCard.Header>
+          <div className="flex flex-col gap-basalt-space-sm">
+            <Skeleton className="h-5 w-32" />
+            <Skeleton className="h-3 w-48" />
+          </div>
+        </LayerCard.Header>
+        <LayerCard.Body className="flex flex-col gap-basalt-space-lg">
           {Array.from({ length: 3 }).map((_, i) => (
             <div
               key={i}
-              className="flex items-center justify-between rounded-lg border border-basalt-border bg-basalt-background/50 px-4 py-3"
+              className="flex items-center justify-between rounded-basalt-md border border-basalt-border bg-basalt-card px-basalt-card py-basalt-card-sm"
             >
-              <div className="flex items-center gap-3">
-                <Skeleton className="h-8 w-8 rounded-lg" />
-                <div>
-                  <div className="flex items-center gap-2">
+              <div className="flex items-center gap-basalt-layout-sm">
+                <Skeleton className="h-8 w-8" />
+                <div className="flex flex-col gap-basalt-space-sm">
+                  <div className="flex items-center gap-basalt-space-lg">
                     <Skeleton className="h-4 w-24" />
-                    <Skeleton className="h-5 w-12 rounded-full" />
+                    <Skeleton className="h-5 w-12 rounded-basalt-full" />
                   </div>
-                  <Skeleton className="h-3 w-32 mt-1" />
+                  <Skeleton className="h-3 w-32" />
                 </div>
               </div>
               <Skeleton className="h-3 w-16" />
             </div>
           ))}
-        </div>
-      </div>
+        </LayerCard.Body>
+      </LayerCard>
 
-      <div className="rounded-basalt-card bg-basalt-secondary p-6 border border-basalt-destructive/30">
-        <Skeleton className="h-5 w-28 mb-1" />
-        <Skeleton className="h-3 w-80 mb-4" />
-        <Skeleton className="h-8 w-32 rounded-md" />
-      </div>
+      <LayerCard outlined>
+        <LayerCard.Body className="flex flex-col gap-basalt-layout">
+          <div className="flex flex-col gap-basalt-space-sm">
+            <Skeleton className="h-5 w-28" />
+            <Skeleton className="h-3 w-80" />
+          </div>
+          <Skeleton className="h-8 w-32" />
+        </LayerCard.Body>
+      </LayerCard>
     </div>
   );
 }
