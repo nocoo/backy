@@ -1,9 +1,8 @@
 import { useState } from "react";
-import { Link } from "react-router";
-import { Archive, Download, Eye, Loader2, Trash2 } from "@nocoo/basalt/icons";
+import { Archive, Download, Eye, Trash2 } from "@nocoo/basalt/icons";
 import { ManualUploadDialog } from "@/components/manual-upload-dialog";
 import { Badge } from "@nocoo/basalt/components/badge";
-import { Button } from "@nocoo/basalt/components/button";
+import { Button, LinkButton } from "@nocoo/basalt/components/button";
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import {
   Dialog,
@@ -72,29 +71,33 @@ export function ProjectRecentBackupsCard({
       <LayerCard.Header>
         <div className="flex w-full items-center justify-between gap-basalt-layout">
           <div>
-            <h2 className="text-basalt-lg font-semibold">Recent Backups</h2>
-            <p className="text-basalt-sm text-basalt-muted-foreground">
+            <LayerCard.Title asChild>
+              <h2>Recent Backups</h2>
+            </LayerCard.Title>
+            <LayerCard.Description>
               {backups
                 ? `${backups.total} backup${backups.total !== 1 ? "s" : ""} in this project`
                 : "Loading..."}
-            </p>
+            </LayerCard.Description>
           </div>
           {backups && backups.total > 0 ? (
             <div className="flex items-center gap-basalt-space-lg">
               <ManualUploadDialog projectId={projectId} onSuccess={() => void onRefresh()} />
-              <Button variant="outline" size="sm" asChild>
-                <Link to={`/backups?projectId=${encodeURIComponent(projectId)}`}>View All</Link>
-              </Button>
+              <LinkButton
+                variant="outline"
+                size="sm"
+                href={`/backups?projectId=${encodeURIComponent(projectId)}`}
+              >
+                View All
+              </LinkButton>
             </div>
           ) : null}
         </div>
       </LayerCard.Header>
-      <LayerCard.Body>
-        {backupsLoading ? (
-          <div className="flex items-center justify-center py-basalt-layout-lg">
-            <Loader2 className="h-4 w-4 animate-spin text-basalt-muted-foreground" />
-          </div>
-        ) : backups && backups.items.length > 0 ? (
+      {backupsLoading ? (
+        <LayerCard.Loading label="Loading backups" />
+      ) : backups && backups.items.length > 0 ? (
+        <LayerCard.Body>
           <div className="flex flex-col gap-basalt-space-sm">
             {backups.items.map((backup) => (
               <div
@@ -103,7 +106,7 @@ export function ProjectRecentBackupsCard({
               >
                 <div className="flex min-w-0 flex-1 items-center gap-basalt-layout">
                   <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-basalt-md text-basalt-primary">
-                    <Archive className="h-3.5 w-3.5" />
+                    <Archive className="h-4 w-4" aria-hidden="true" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-basalt-space-lg">
@@ -111,9 +114,7 @@ export function ProjectRecentBackupsCard({
                         <span className="text-basalt-base font-medium">{backup.tag}</span>
                       ) : null}
                       {backup.environment ? (
-                        <Badge tone="neutral" className="text-basalt-xs">
-                          {backup.environment}
-                        </Badge>
+                        <Badge tone="neutral">{backup.environment}</Badge>
                       ) : null}
                       {backup.file_type ? (
                         <Badge tone={backup.file_type === "json" ? "info" : "neutral"}>
@@ -129,52 +130,46 @@ export function ProjectRecentBackupsCard({
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-basalt-space-sm">
-                  <Button variant="outline" size="sm" asChild>
-                    <Link
-                      to={`/backups/${backup.id}`}
-                      aria-label={`View backup ${backup.id.slice(0, 8)}`}
-                    >
-                      <Eye className="h-3.5 w-3.5" />
-                    </Link>
-                  </Button>
+                  <LinkButton
+                    variant="ghost"
+                    size="icon-sm"
+                    href={`/backups/${backup.id}`}
+                    aria-label={`View backup ${backup.id.slice(0, 8)}`}
+                  >
+                    <Eye aria-hidden="true" />
+                  </LinkButton>
                   <Button
-                    variant="outline"
-                    size="sm"
+                    variant="ghost"
+                    size="icon-sm"
                     aria-label={`Download backup ${backup.id.slice(0, 8)}`}
                     onClick={() => void onDownload(backup.id)}
-                    disabled={downloading === backup.id}
+                    loading={downloading === backup.id}
                   >
-                    {downloading === backup.id ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <Download className="h-3.5 w-3.5" />
-                    )}
+                    {downloading !== backup.id ? <Download aria-hidden="true" /> : null}
                   </Button>
                   <Button
-                    variant="outline"
-                    size="sm"
+                    variant="ghost"
+                    size="icon-sm"
                     aria-label={`Delete backup ${backup.id.slice(0, 8)}`}
                     onClick={() => setDeleteTarget(backup)}
-                    disabled={deleting === backup.id}
+                    loading={deleting === backup.id}
                   >
-                    {deleting === backup.id ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <Trash2 className="h-3.5 w-3.5 text-basalt-destructive" />
-                    )}
+                    {deleting !== backup.id ? (
+                      <Trash2 className="text-basalt-danger" aria-hidden="true" />
+                    ) : null}
                   </Button>
                 </div>
               </div>
             ))}
           </div>
-        ) : (
-          <LayerCard.Empty
-            icon={<Archive className="h-8 w-8" />}
-            title="No backups yet"
-            description="Configure your AI agent using the webhook above."
-          />
-        )}
-      </LayerCard.Body>
+        </LayerCard.Body>
+      ) : (
+        <LayerCard.Empty
+          icon={<Archive className="h-8 w-8" />}
+          title="No backups yet"
+          description="Configure your AI agent using the webhook above."
+        />
+      )}
 
       <Dialog open={!!deleteTarget} onOpenChange={(open) => !open && setDeleteTarget(null)}>
         <DialogContent>
@@ -192,9 +187,8 @@ export function ProjectRecentBackupsCard({
             <Button
               variant="destructive"
               onClick={() => void handleConfirmDelete()}
-              disabled={!!deleting}
+              loading={!!deleting}
             >
-              {deleting ? <Loader2 className="mr-basalt-space-md h-4 w-4 animate-spin" /> : null}
               Delete
             </Button>
           </DialogFooter>

@@ -1,5 +1,7 @@
 import * as React from "react";
 import { ChevronDown, ChevronRight } from "@nocoo/basalt/icons";
+import { Button } from "@nocoo/basalt/components/button";
+import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import { cn } from "@/lib/utils";
 
 function getTypeLabel(value: unknown): string {
@@ -51,50 +53,44 @@ function TreeNode({ label, value, depth, defaultExpanded }: TreeNodeProps) {
 
   return (
     <div className="select-text">
-      <button
-        type="button"
-        onClick={() => expandable && setExpanded(!expanded)}
-        className={cn(
-          "flex w-full items-center gap-1 rounded-md px-1 py-0.5 text-left font-mono text-sm",
-          "hover:bg-basalt-accent/60 transition-colors",
-          !expandable && "cursor-default",
-        )}
-        style={{ paddingLeft: `${depth * 16 + 4}px` }}
-      >
-        <span className="w-4 h-4 shrink-0 flex items-center justify-center">
-          {expandable ? (
-            expanded ? (
-              <ChevronDown className="w-3.5 h-3.5 text-basalt-muted-foreground" />
-            ) : (
-              <ChevronRight className="w-3.5 h-3.5 text-basalt-muted-foreground" />
-            )
+      {expandable ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          aria-expanded={expanded}
+          onClick={() => setExpanded(!expanded)}
+          className="w-full justify-start font-mono font-normal"
+        >
+          {expanded ? (
+            <ChevronDown className="text-basalt-muted-foreground" aria-hidden="true" />
           ) : (
-            <span className="w-1.5 h-1.5 rounded-full bg-basalt-muted-foreground/30" />
+            <ChevronRight className="text-basalt-muted-foreground" aria-hidden="true" />
           )}
-        </span>
-
-        <span className="text-basalt-foreground font-medium shrink-0">{label}</span>
-        <span className="text-basalt-muted-foreground shrink-0">:</span>
-
-        {expandable ? (
-          <span className="text-basalt-muted-foreground text-xs ml-1">{getTypeLabel(value)}</span>
-        ) : (
-          <span className={cn("ml-1 truncate", getValueColorClass(value))}>
+          <span className="shrink-0 font-medium text-basalt-foreground">{label}</span>
+          <span className="shrink-0 text-basalt-muted-foreground">:</span>
+          <span className="text-basalt-sm text-basalt-muted-foreground">{getTypeLabel(value)}</span>
+        </Button>
+      ) : (
+        <div className="flex w-full items-center gap-basalt-space-sm px-basalt-control-x-sm py-basalt-space-sm text-left font-mono text-basalt-md">
+          <span className="flex h-4 w-4 shrink-0 items-center justify-center" aria-hidden="true">
+            <span className="h-1.5 w-1.5 rounded-basalt-full bg-basalt-muted-foreground/30" />
+          </span>
+          <span className="shrink-0 font-medium text-basalt-foreground">{label}</span>
+          <span className="shrink-0 text-basalt-muted-foreground">:</span>
+          <span className={cn("min-w-0 truncate", getValueColorClass(value))}>
             {formatValue(value)}
           </span>
-        )}
-      </button>
+        </div>
+      )}
 
       {expandable && expanded && (
-        <div>
+        <div className="ps-basalt-layout">
           {entries.map(([key, val]) => (
             <TreeNode key={key} label={key} value={val} depth={depth + 1} />
           ))}
           {entries.length === 0 && (
-            <div
-              className="text-basalt-muted-foreground text-xs italic py-0.5 px-1 font-mono"
-              style={{ paddingLeft: `${(depth + 1) * 16 + 4}px` }}
-            >
+            <div className="px-basalt-control-x-sm py-basalt-space-sm font-mono text-basalt-sm italic text-basalt-muted-foreground">
               {Array.isArray(value) ? "empty array" : "empty object"}
             </div>
           )}
@@ -110,11 +106,15 @@ interface JsonTreeViewerProps {
 }
 
 export function JsonTreeViewer({ data, className }: JsonTreeViewerProps) {
+  const cardProps = className ? { className } : {};
+
   if (!isExpandable(data)) {
     return (
-      <div className={cn("rounded-lg border bg-basalt-secondary p-4 font-mono text-sm", className)}>
-        <span className={getValueColorClass(data)}>{formatValue(data)}</span>
-      </div>
+      <LayerCard {...cardProps}>
+        <div className="font-mono text-basalt-md">
+          <span className={getValueColorClass(data)}>{formatValue(data)}</span>
+        </div>
+      </LayerCard>
     );
   }
 
@@ -123,25 +123,24 @@ export function JsonTreeViewer({ data, className }: JsonTreeViewerProps) {
     : Object.entries(data as Record<string, unknown>);
 
   return (
-    <div
-      className={cn(
-        "rounded-lg border bg-basalt-secondary p-2 overflow-auto max-h-[70vh]",
-        className,
-      )}
-    >
-      <div className="text-xs text-basalt-muted-foreground mb-1 px-1 font-mono">
-        {getTypeLabel(data)}
-      </div>
+    <LayerCard {...cardProps}>
+      <LayerCard.Body>
+        <div className="max-h-128 overflow-auto">
+          <div className="mb-basalt-space-sm px-basalt-space-sm font-mono text-basalt-sm text-basalt-muted-foreground">
+            {getTypeLabel(data)}
+          </div>
 
-      {entries.map(([key, val]) => (
-        <TreeNode key={key} label={key} value={val} depth={0} defaultExpanded />
-      ))}
+          {entries.map(([key, val]) => (
+            <TreeNode key={key} label={key} value={val} depth={0} defaultExpanded />
+          ))}
 
-      {entries.length === 0 && (
-        <div className="text-basalt-muted-foreground text-sm italic p-2 font-mono">
-          {Array.isArray(data) ? "Empty array" : "Empty object"}
+          {entries.length === 0 && (
+            <div className="p-basalt-space-lg font-mono text-basalt-md italic text-basalt-muted-foreground">
+              {Array.isArray(data) ? "Empty array" : "Empty object"}
+            </div>
+          )}
         </div>
-      )}
-    </div>
+      </LayerCard.Body>
+    </LayerCard>
   );
 }

@@ -1,8 +1,9 @@
-import { useState, useRef, useCallback, type ReactNode } from "react";
+import { useState, useCallback, type ReactNode } from "react";
 import { Upload, FileJson, FileArchive, Loader2, X } from "@nocoo/basalt/icons";
 import { toast } from "@nocoo/basalt/components/toast";
 import { apiFetch, apiJson, ApiError } from "@/lib/api";
 import { Button } from "@nocoo/basalt/components/button";
+import { FileDropzone } from "@nocoo/basalt/components/file-dropzone";
 import { Input } from "@nocoo/basalt/components/input";
 import { Label } from "@nocoo/basalt/components/label";
 import {
@@ -32,6 +33,8 @@ interface ManualUploadDialogProps {
   trigger?: ReactNode;
   onSuccess?: () => void;
 }
+
+const MAX_UPLOAD_BYTES = 50 * 1024 * 1024;
 
 function generateDefaultTag(): string {
   const now = new Date();
@@ -64,9 +67,6 @@ export function ManualUploadDialog({
   const [environment, setEnvironment] = useState("");
   const [file, setFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
-  const [dragOver, setDragOver] = useState(false);
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const fetchProjects = useCallback(async () => {
     if (fixedProjectId) return;
@@ -88,42 +88,7 @@ export function ManualUploadDialog({
       setTag(generateDefaultTag());
       setEnvironment("");
       setFile(null);
-      setDragOver(false);
       void fetchProjects();
-    }
-  }
-
-  function validateFile(f: File): boolean {
-    if (f.size > 50 * 1024 * 1024) {
-      toast.danger("File is too large (max 50MB)");
-      return false;
-    }
-    return true;
-  }
-
-  function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
-    const f = e.target.files?.[0];
-    if (f && validateFile(f)) {
-      setFile(f);
-    }
-  }
-
-  function handleDragOver(e: React.DragEvent) {
-    e.preventDefault();
-    setDragOver(true);
-  }
-
-  function handleDragLeave(e: React.DragEvent) {
-    e.preventDefault();
-    setDragOver(false);
-  }
-
-  function handleDrop(e: React.DragEvent) {
-    e.preventDefault();
-    setDragOver(false);
-    const f = e.dataTransfer.files[0];
-    if (f && validateFile(f)) {
-      setFile(f);
     }
   }
 
@@ -190,8 +155,7 @@ export function ManualUploadDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         {trigger ?? (
-          <Button size="sm" variant="outline">
-            <Upload className="h-4 w-4 mr-1.5" />
+          <Button size="sm" variant="outline" icon={<Upload aria-hidden="true" />}>
             Upload Backup
           </Button>
         )}
@@ -206,12 +170,12 @@ export function ManualUploadDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="flex flex-col gap-4 py-2">
+        <div className="flex flex-col gap-basalt-layout">
           {!fixedProjectId && (
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-basalt-space-lg">
               <Label>Project</Label>
               {projectsLoading ? (
-                <div className="flex items-center gap-2 text-sm text-basalt-muted-foreground">
+                <div className="flex items-center gap-basalt-space-lg text-basalt-base text-basalt-muted-foreground">
                   <Loader2 className="h-4 w-4 animate-spin" />
                   Loading projects...
                 </div>
@@ -232,7 +196,7 @@ export function ManualUploadDialog({
             </div>
           )}
 
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-basalt-space-lg">
             <Label htmlFor="upload-tag">Tag</Label>
             <Input
               id="upload-tag"
@@ -244,10 +208,10 @@ export function ManualUploadDialog({
             />
           </div>
 
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-basalt-space-lg">
             <Label>
               Environment{" "}
-              <span className="text-basalt-muted-foreground font-normal">(optional)</span>
+              <span className="font-normal text-basalt-muted-foreground">(optional)</span>
             </Label>
             <Select value={environment} onValueChange={setEnvironment}>
               <SelectTrigger className="w-full">
@@ -263,68 +227,49 @@ export function ManualUploadDialog({
             </Select>
           </div>
 
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-basalt-space-lg">
             <Label>File</Label>
-            <div
-              onDragOver={handleDragOver}
-              onDragLeave={handleDragLeave}
-              onDrop={handleDrop}
-              onClick={() => fileInputRef.current?.click()}
-              className={`relative flex flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed p-6 cursor-pointer transition-colors ${
-                dragOver
-                  ? "border-basalt-primary bg-basalt-primary/5"
-                  : file
-                    ? "border-basalt-border bg-basalt-muted/30"
-                    : "border-basalt-border hover:border-basalt-primary/50 hover:bg-basalt-muted/20"
-              }`}
-            >
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="*/*"
-                onChange={handleFileSelect}
-                className="hidden"
-                disabled={uploading}
-              />
-              {file ? (
-                <div className="flex items-center gap-3 w-full">
-                  {getFileIcon()}
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-basalt-foreground truncate">
-                      {file.name}
-                    </p>
-                    <p className="text-xs text-basalt-muted-foreground">
-                      {formatFileSize(file.size)}
-                      {isJsonFile && " — will be compressed to ZIP"}
-                    </p>
-                  </div>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label="Remove selected file"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setFile(null);
-                    }}
-                    disabled={uploading}
-                  >
-                    <X className="h-3 w-3" />
-                  </Button>
+            {file ? (
+              <div className="flex w-full items-center gap-basalt-layout-sm rounded-basalt-md border border-basalt-border bg-basalt-card p-basalt-card-sm">
+                {getFileIcon()}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-basalt-base font-medium text-basalt-foreground">
+                    {file.name}
+                  </p>
+                  <p className="text-basalt-sm text-basalt-muted-foreground">
+                    {formatFileSize(file.size)}
+                    {isJsonFile && " — will be compressed to ZIP"}
+                  </p>
                 </div>
-              ) : (
-                <>
-                  <Upload className="h-8 w-8 text-basalt-muted-foreground/40" />
-                  <div className="text-center">
-                    <p className="text-sm text-basalt-foreground">
-                      Drop a file here or click to browse
-                    </p>
-                    <p className="text-xs text-basalt-muted-foreground mt-1">
-                      Any file format, up to 50MB
-                    </p>
-                  </div>
-                </>
-              )}
-            </div>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Remove selected file"
+                  onClick={() => setFile(null)}
+                  disabled={uploading}
+                >
+                  <X aria-hidden="true" />
+                </Button>
+              </div>
+            ) : (
+              <FileDropzone
+                label="Drop a file here or click to browse"
+                description="Any file format, up to 50MB"
+                multiple={false}
+                maxFiles={1}
+                maxSize={MAX_UPLOAD_BYTES}
+                disabled={uploading}
+                onFilesAccepted={(files) => {
+                  const first = files[0];
+                  if (first) setFile(first);
+                }}
+                onFilesRejected={(rejections) => {
+                  if (rejections.some((r) => r.code === "file-too-large")) {
+                    toast.danger("File is too large (max 50MB)");
+                  }
+                }}
+              />
+            )}
           </div>
         </div>
 
@@ -334,9 +279,9 @@ export function ManualUploadDialog({
           </Button>
           <Button
             onClick={() => void handleUpload()}
-            disabled={uploading || !file || (!fixedProjectId && !selectedProjectId)}
+            loading={uploading}
+            disabled={!file || (!fixedProjectId && !selectedProjectId)}
           >
-            {uploading && <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />}
             Upload
           </Button>
         </DialogFooter>

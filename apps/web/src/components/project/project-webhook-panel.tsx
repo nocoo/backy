@@ -1,6 +1,8 @@
-import { Check, Copy, Eye, EyeOff, Loader2, RefreshCw, Sparkles } from "@nocoo/basalt/icons";
-import { Button } from "@nocoo/basalt/components/button";
+import { Check, Copy, Eye, EyeOff, RefreshCw, Sparkles } from "@nocoo/basalt/icons";
 import { Badge } from "@nocoo/basalt/components/badge";
+import { Button } from "@nocoo/basalt/components/button";
+import { ClipboardText } from "@nocoo/basalt/components/clipboard-text";
+import { CodeBlock } from "@nocoo/basalt/components/code";
 import { Label } from "@nocoo/basalt/components/label";
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
 
@@ -36,39 +38,24 @@ export function ProjectWebhookPanel({
       <LayerCard>
         <LayerCard.Header>
           <div>
-            <h2 className="text-basalt-lg font-semibold">Webhook Integration</h2>
-            <p className="text-basalt-sm text-basalt-muted-foreground">
+            <LayerCard.Title asChild>
+              <h2>Webhook Integration</h2>
+            </LayerCard.Title>
+            <LayerCard.Description>
               Use these credentials to send backups from your AI agent.
-            </p>
+            </LayerCard.Description>
           </div>
         </LayerCard.Header>
         <LayerCard.Body className="flex flex-col gap-basalt-layout">
           <div className="flex flex-col gap-basalt-space-lg">
             <Label>Webhook URL</Label>
-            <div className="flex items-center gap-basalt-space-lg">
-              <code className="flex-1 truncate rounded-basalt-md bg-basalt-control px-basalt-control-x py-basalt-control-y text-basalt-sm text-basalt-foreground">
-                {webhookUrl}
-              </code>
-              <Button
-                variant="outline"
-                size="sm"
-                aria-label="Copy webhook URL"
-                onClick={() => void onCopy(webhookUrl, "webhook")}
-                className="shrink-0"
-              >
-                {copied === "webhook" ? (
-                  <Check className="h-3.5 w-3.5" />
-                ) : (
-                  <Copy className="h-3.5 w-3.5" />
-                )}
-              </Button>
-            </div>
+            <ClipboardText text={webhookUrl} copyLabel="Copy webhook URL" className="w-full" />
           </div>
 
           <div className="flex flex-col gap-basalt-space-lg">
             <Label>Authorization Token</Label>
-            <div className="flex items-center gap-basalt-space-lg">
-              <code className="flex-1 truncate rounded-basalt-md bg-basalt-control px-basalt-control-x py-basalt-control-y text-basalt-sm text-basalt-foreground">
+            <div className="flex items-center gap-basalt-space-sm">
+              <code className="min-w-0 flex-1 truncate rounded-basalt-md border border-basalt-border bg-basalt-control px-basalt-control-x py-basalt-control-y font-mono text-basalt-md text-basalt-foreground">
                 {!webhookToken
                   ? "Token hidden - regenerate to view"
                   : tokenVisible
@@ -76,44 +63,32 @@ export function ProjectWebhookPanel({
                     : "•".repeat(24)}
               </code>
               <Button
-                variant="outline"
-                size="sm"
+                variant="ghost"
+                size="icon-sm"
                 aria-label={tokenVisible ? "Hide authorization token" : "Show authorization token"}
                 onClick={onToggleTokenVisible}
                 disabled={!webhookToken}
               >
-                {tokenVisible ? (
-                  <EyeOff className="h-3.5 w-3.5" />
-                ) : (
-                  <Eye className="h-3.5 w-3.5" />
-                )}
+                {tokenVisible ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
               </Button>
               <Button
-                variant="outline"
-                size="sm"
+                variant="ghost"
+                size="icon-sm"
                 aria-label="Copy authorization token"
                 onClick={() => void onCopy(webhookToken, "token")}
                 disabled={!webhookToken}
               >
-                {copied === "token" ? (
-                  <Check className="h-3.5 w-3.5" />
-                ) : (
-                  <Copy className="h-3.5 w-3.5" />
-                )}
+                {copied === "token" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
               </Button>
             </div>
             <div className="flex items-center gap-basalt-space-lg">
               <Button
                 variant="outline"
                 size="sm"
+                icon={<RefreshCw aria-hidden="true" />}
+                loading={regenerating}
                 onClick={() => void onRegenerateToken()}
-                disabled={regenerating}
               >
-                {regenerating ? (
-                  <Loader2 className="mr-basalt-space-md h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <RefreshCw className="mr-basalt-space-md h-3.5 w-3.5" />
-                )}
                 Regenerate Token
               </Button>
               <Badge tone="neutral">Bearer token</Badge>
@@ -123,50 +98,31 @@ export function ProjectWebhookPanel({
       </LayerCard>
 
       <LayerCard>
-        <LayerCard.Header>
+        <LayerCard.Header divided={Boolean(promptText)}>
           <div className="flex w-full items-start justify-between gap-basalt-layout">
             <div>
-              <h2 className="text-basalt-lg font-semibold">AI Agent Prompt</h2>
-              <p className="text-basalt-sm text-basalt-muted-foreground">
+              <LayerCard.Title asChild>
+                <h2>AI Agent Prompt</h2>
+              </LayerCard.Title>
+              <LayerCard.Description>
                 Copy this prompt into your AI agent&apos;s instructions.
-              </p>
+              </LayerCard.Description>
             </div>
             <Button
               variant="outline"
               size="sm"
+              icon={<Sparkles aria-hidden="true" />}
+              loading={promptLoading}
               onClick={() => void onShowPrompt()}
-              disabled={promptLoading}
             >
-              {promptLoading ? (
-                <Loader2 className="mr-basalt-space-md h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <Sparkles className="mr-basalt-space-md h-3.5 w-3.5" />
-              )}
               {promptText ? "Refresh" : "Generate"}
             </Button>
           </div>
         </LayerCard.Header>
         {promptText ? (
-          <LayerCard.Body>
-            <div className="relative">
-              <pre className="max-h-[400px] overflow-auto whitespace-pre-wrap rounded-basalt-md bg-basalt-control p-basalt-card font-mono text-basalt-sm text-basalt-foreground">
-                {promptText}
-              </pre>
-              <Button
-                variant="outline"
-                size="sm"
-                className="absolute right-basalt-space-lg top-basalt-space-lg"
-                aria-label="Copy AI agent prompt"
-                onClick={() => void onCopy(promptText, "prompt")}
-              >
-                {copied === "prompt" ? (
-                  <Check className="h-3.5 w-3.5" />
-                ) : (
-                  <Copy className="h-3.5 w-3.5" />
-                )}
-              </Button>
-            </div>
-          </LayerCard.Body>
+          <CodeBlock attached copyable className="max-h-96 overflow-auto">
+            {promptText}
+          </CodeBlock>
         ) : null}
       </LayerCard>
     </div>
