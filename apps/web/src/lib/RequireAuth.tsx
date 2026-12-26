@@ -41,7 +41,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
   if (error) {
     return (
-      <div className="flex min-h-screen items-center justify-center text-basalt-destructive">
+      <div className="flex min-h-screen items-center justify-center text-basalt-danger">
         Failed to load session: {error.message}
       </div>
     );

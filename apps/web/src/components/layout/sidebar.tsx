@@ -25,16 +25,16 @@ import { useMe } from "@/lib/useMe";
 import { CF_ACCESS_LOGOUT_URL } from "@/lib/RequireAuth";
 
 const AVATAR_COLORS = [
-  "bg-red-600",
-  "bg-orange-600",
-  "bg-amber-600",
-  "bg-emerald-600",
-  "bg-teal-600",
-  "bg-cyan-600",
-  "bg-blue-600",
-  "bg-indigo-600",
-  "bg-violet-600",
-  "bg-pink-600",
+  "bg-basalt-tag-danger text-basalt-tag-danger-foreground",
+  "bg-basalt-tag-warning text-basalt-tag-warning-foreground",
+  "bg-basalt-tag-amber text-basalt-tag-amber-foreground",
+  "bg-basalt-tag-success text-basalt-tag-success-foreground",
+  "bg-basalt-tag-teal text-basalt-tag-teal-foreground",
+  "bg-basalt-tag-info text-basalt-tag-info-foreground",
+  "bg-basalt-tag-blue text-basalt-tag-blue-foreground",
+  "bg-basalt-tag-slate text-basalt-tag-slate-foreground",
+  "bg-basalt-tag-violet text-basalt-tag-violet-foreground",
+  "bg-basalt-tag-rose text-basalt-tag-rose-foreground",
 ] as const;
 
 export function getAvatarColor(name: string): string {
@@ -42,7 +42,7 @@ export function getAvatarColor(name: string): string {
   for (let i = 0; i < name.length; i++) {
     hash = name.charCodeAt(i) + ((hash << 5) - hash);
   }
-  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length] ?? "bg-blue-600";
+  return AVATAR_COLORS[Math.abs(hash) % AVATAR_COLORS.length] ?? AVATAR_COLORS[6];
 }
 
 interface NavItem {
@@ -88,7 +88,7 @@ export function Sidebar({
   const avatar = (
     <Avatar>
       {avatarUrl ? <AvatarImage src={avatarUrl} alt={userName} /> : null}
-      <AvatarFallback className={cn("text-basalt-xs text-white", getAvatarColor(userName))}>
+      <AvatarFallback className={cn("text-basalt-xs font-medium", getAvatarColor(userName))}>
         {userInitial}
       </AvatarFallback>
     </Avatar>

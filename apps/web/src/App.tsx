@@ -1,4 +1,5 @@
 import { Routes, Route } from "react-router";
+import { PageHeader } from "@nocoo/basalt/components/page-header";
 import { AppLayout } from "./AppLayout";
 import { DashboardPage } from "./pages/dashboard";
 import { ProjectsPage } from "./pages/projects";
@@ -29,11 +30,8 @@ export function App() {
 
 function Placeholder({ name }: { name: string }) {
   return (
-    <div className="font-sans">
-      <h1 className="text-2xl font-semibold">{name}</h1>
-      <p className="mt-2 text-basalt-muted-foreground">
-        Wave D placeholder — page implementation lands in later sub-steps.
-      </p>
+    <div className="flex flex-col gap-basalt-layout-lg">
+      <PageHeader title={name} description="The page you requested could not be found." />
     </div>
   );
 }

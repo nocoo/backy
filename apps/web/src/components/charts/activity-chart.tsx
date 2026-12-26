@@ -26,10 +26,8 @@ export function DailyBackupsChart({ data }: { data: DailyBackup[] }) {
       <LayerCard>
         <LayerCard.Header>
           <div>
-            <h3 className="text-basalt-base font-medium">Backup Activity</h3>
-            <p className="text-basalt-sm text-basalt-muted-foreground">
-              Daily backup count (last 30 days)
-            </p>
+            <LayerCard.Title>Backup Activity</LayerCard.Title>
+            <LayerCard.Description>Daily backup count (last 30 days)</LayerCard.Description>
           </div>
         </LayerCard.Header>
         <LayerCard.Empty title="No activity data" />
@@ -50,17 +48,14 @@ export function DailyBackupsChart({ data }: { data: DailyBackup[] }) {
     <LayerCard>
       <LayerCard.Header>
         <div>
-          <h3 className="text-basalt-base font-medium">Backup Activity</h3>
-          <p className="text-basalt-sm text-basalt-muted-foreground">
-            Daily backup count (last 30 days)
-          </p>
+          <LayerCard.Title>Backup Activity</LayerCard.Title>
+          <LayerCard.Description>Daily backup count (last 30 days)</LayerCard.Description>
         </div>
       </LayerCard.Header>
       <LayerCard.Body>
         <ChartFrame
           ariaLabel="Daily backup activity for the last 30 days"
           summary={`${totalBackups} backups in the last 30 days.`}
-          size="h-[200px] w-full"
         >
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart data={chartData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>

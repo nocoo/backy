@@ -18,7 +18,7 @@ export interface DailyCronStat {
 
 const legendItems = [
   { key: "success", label: "Success", color: getChartColor(1) },
-  { key: "failed", label: "Failed", color: "hsl(var(--basalt-destructive))" },
+  { key: "failed", label: "Failed", color: "hsl(var(--basalt-danger-solid))" },
   { key: "skipped", label: "Skipped", color: getChartColor(3) },
 ];
 
@@ -28,10 +28,10 @@ export function CronActivityChart({ data }: { data: DailyCronStat[] }) {
       <LayerCard>
         <LayerCard.Header>
           <div>
-            <h3 className="text-basalt-base font-medium">Cron Activity</h3>
-            <p className="text-basalt-sm text-basalt-muted-foreground">
+            <LayerCard.Title>Cron Activity</LayerCard.Title>
+            <LayerCard.Description>
               Auto-backup trigger results (last 30 days)
-            </p>
+            </LayerCard.Description>
           </div>
         </LayerCard.Header>
         <LayerCard.Empty title="No cron activity data" />
@@ -59,10 +59,8 @@ export function CronActivityChart({ data }: { data: DailyCronStat[] }) {
     <LayerCard>
       <LayerCard.Header>
         <div>
-          <h3 className="text-basalt-base font-medium">Cron Activity</h3>
-          <p className="text-basalt-sm text-basalt-muted-foreground">
-            Auto-backup trigger results (last 30 days)
-          </p>
+          <LayerCard.Title>Cron Activity</LayerCard.Title>
+          <LayerCard.Description>Auto-backup trigger results (last 30 days)</LayerCard.Description>
         </div>
       </LayerCard.Header>
       <LayerCard.Body>
@@ -70,7 +68,6 @@ export function CronActivityChart({ data }: { data: DailyCronStat[] }) {
           ariaLabel="Cron backup results for the last 30 days"
           summary={`${totals.success} succeeded, ${totals.failed} failed, and ${totals.skipped} were skipped.`}
           legend={<ChartLegend items={legendItems} />}
-          size="h-[200px] w-full"
         >
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={chartData} margin={{ top: 0, right: 0, left: -20, bottom: 0 }}>
@@ -92,7 +89,7 @@ export function CronActivityChart({ data }: { data: DailyCronStat[] }) {
               <Bar
                 dataKey="failed"
                 stackId="cron"
-                fill="hsl(var(--basalt-destructive))"
+                fill="hsl(var(--basalt-danger-solid))"
                 maxBarSize={40}
               />
               <Bar

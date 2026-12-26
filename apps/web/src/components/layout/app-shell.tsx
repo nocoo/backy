@@ -52,6 +52,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <AppMain>
           <AppHeader
             title={chrome.title}
+            titleAs="span"
             breadcrumbs={chrome.breadcrumbs}
             leading={
               isMobile ? (

@@ -61,8 +61,8 @@ function ProjectChart({
       <LayerCard>
         <LayerCard.Header>
           <div>
-            <h3 className="text-basalt-base font-medium">{title}</h3>
-            <p className="text-basalt-sm text-basalt-muted-foreground">{description}</p>
+            <LayerCard.Title>{title}</LayerCard.Title>
+            <LayerCard.Description>{description}</LayerCard.Description>
           </div>
         </LayerCard.Header>
         <LayerCard.Empty title={emptyTitle} />
@@ -75,14 +75,13 @@ function ProjectChart({
     <LayerCard>
       <LayerCard.Header>
         <div>
-          <h3 className="text-basalt-base font-medium">{title}</h3>
-          <p className="text-basalt-sm text-basalt-muted-foreground">{description}</p>
+          <LayerCard.Title>{title}</LayerCard.Title>
+          <LayerCard.Description>{description}</LayerCard.Description>
         </div>
       </LayerCard.Header>
       <LayerCard.Body>
         <ChartFrame
           ariaLabel={ariaLabel}
-          size="h-[200px] w-full"
           summary={data
             .map((item) => `${item.project_name}: ${footerFormatter(item[dataKey])}`)
             .join("; ")}

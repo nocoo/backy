@@ -1,33 +1,37 @@
-import { StrictMode, type ComponentType, type ReactNode } from "react";
+import { StrictMode, forwardRef, type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Link as RouterLink } from "react-router";
 import { TooltipProvider } from "@nocoo/basalt/components/tooltip";
 import { Toaster } from "@nocoo/basalt/components/toast";
 import { AccentProvider } from "@nocoo/basalt/providers/accent";
-import { LinkProvider } from "@nocoo/basalt/providers/link";
+import { LinkProvider, type LinkComponent } from "@nocoo/basalt/providers/link";
 import { ThemeProvider } from "@nocoo/basalt/providers/theme";
 import { App } from "./App";
 import "./index.css";
 
-const RouterLinkAdapter: ComponentType<{
+type RouterLinkAdapterProps = Omit<ComponentPropsWithoutRef<"a">, "href"> & {
   href: string;
   className?: string | undefined;
   children?: ReactNode | undefined;
-}> = ({ href, className, children }) => {
-  const external = /^(?:https?:|mailto:|tel:|\/\/)/.test(href);
-  if (external) {
-    return (
-      <a href={href} className={className} rel="noopener noreferrer">
-        {children}
-      </a>
-    );
-  }
-  return (
-    <RouterLink to={href} className={className}>
-      {children}
-    </RouterLink>
-  );
 };
+
+const RouterLinkAdapter = forwardRef<HTMLAnchorElement, RouterLinkAdapterProps>(
+  ({ href, className, children, rel, ...rest }, ref) => {
+    const external = /^(?:https?:|mailto:|tel:|\/\/)/.test(href);
+    if (external) {
+      return (
+        <a ref={ref} href={href} className={className} rel={rel ?? "noopener noreferrer"} {...rest}>
+          {children}
+        </a>
+      );
+    }
+    return (
+      <RouterLink ref={ref} to={href} className={className} rel={rel} {...rest}>
+        {children}
+      </RouterLink>
+    );
+  },
+) as unknown as LinkComponent;
 
 const rootEl = document.getElementById("root");
 if (!rootEl) throw new Error("Missing #root");

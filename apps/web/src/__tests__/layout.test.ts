@@ -15,16 +15,16 @@ describe("getAvatarColor", () => {
 
   test("returns one of the AVATAR_COLORS palette values", () => {
     const palette = new Set([
-      "bg-red-600",
-      "bg-orange-600",
-      "bg-amber-600",
-      "bg-emerald-600",
-      "bg-teal-600",
-      "bg-cyan-600",
-      "bg-blue-600",
-      "bg-indigo-600",
-      "bg-violet-600",
-      "bg-pink-600",
+      "bg-basalt-tag-danger text-basalt-tag-danger-foreground",
+      "bg-basalt-tag-warning text-basalt-tag-warning-foreground",
+      "bg-basalt-tag-amber text-basalt-tag-amber-foreground",
+      "bg-basalt-tag-success text-basalt-tag-success-foreground",
+      "bg-basalt-tag-teal text-basalt-tag-teal-foreground",
+      "bg-basalt-tag-info text-basalt-tag-info-foreground",
+      "bg-basalt-tag-blue text-basalt-tag-blue-foreground",
+      "bg-basalt-tag-slate text-basalt-tag-slate-foreground",
+      "bg-basalt-tag-violet text-basalt-tag-violet-foreground",
+      "bg-basalt-tag-rose text-basalt-tag-rose-foreground",
     ]);
     for (const name of ["a", "bb", "longer-name", "你好", ""]) {
       expect(palette.has(getAvatarColor(name))).toBe(true);
@@ -32,7 +32,7 @@ describe("getAvatarColor", () => {
   });
 
   test("empty input maps to first palette slot deterministically", () => {
-    expect(getAvatarColor("")).toBe("bg-red-600");
+    expect(getAvatarColor("")).toBe("bg-basalt-tag-danger text-basalt-tag-danger-foreground");
   });
 });
 
