@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.11] - 2026-12-29
+
+### Changed
+
+- Harden `/api/live` per `system1-live` (B2): mount `/api/live` before `accessAuth`/`ctxMiddleware`, enforce `SELECT 1 AS ok` with a shared 2,000 ms `withDeadline` timeout and explicit `!DB`/`!R2` binding checks, return HTTP `503` `status: "down"` with `checks: { db, r2 }` and `console.error` (removing raw error leaks), and set `Content-Type: application/json; charset=utf-8`, `Cache-Control: no-store`, `X-Robots-Tag: noindex`, `X-Content-Type-Options: nosniff`.
+- Upgrade `@nocoo/basalt` to `^3.10.0` and migrate dashboard, project, backup, log, and shared UI primitives to Basalt components.
+
 ## [1.11.10] - 2026-12-20
 
 ### Changed
