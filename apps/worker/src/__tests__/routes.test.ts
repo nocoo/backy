@@ -13,26 +13,42 @@ function fetchWith(url: string, init?: RequestInit, env?: EnvOverrides) {
 }
 
 describe("worker routes — happy paths via E2E_SKIP_AUTH", () => {
-  test("GET /api/live returns 200 with both dependencies up", async () => {
-    const res = await fetchWith("/api/live");
-    // fakeD1.query and fakeR2.ping both succeed, so both dependencies
-    // report `up` and the handler picks the 200 branch deterministically.
+  test("GET /api/live returns 200 with required headers and checks", async () => {
+    const res = await fetchWith("/api/live", undefined, {
+      DB: fakeD1([{ ok: 1 }]) as unknown as D1Database,
+      NEXT_PUBLIC_APP_VERSION: "1.11.11",
+    });
     expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("application/json; charset=utf-8");
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(res.headers.get("x-robots-tag")).toBe("noindex");
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
     const body = (await res.json()) as Record<string, unknown>;
-    // Tightened: from 3 single-property checks to a full toMatchObject
-    // pinning the live-check envelope shape. Catches snake→camel drift
-    // (latency_ms vs latencyMs), dropped fields (uptime_s/version/
-    // timestamp), and missing 'message: undefined' on the up branch
-    // (sanitizeMessage shouldn't fire when status='up').
     expect(body).toMatchObject({
       status: "ok",
       uptime_s: expect.any(Number),
-      version: expect.any(String),
+      version: "1.11.11",
       timestamp: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+      checks: { db: "ok", r2: "ok" },
       dependencies: {
         d1: { status: "up", latency_ms: expect.any(Number) },
-        r2: { status: "up", latency_ms: expect.any(Number) },
+        r2: { status: "up", latency_ms: 0 },
       },
+    });
+  });
+
+  test("GET /api/live returns 503 when DB or R2 binding is missing", async () => {
+    const res = await fetchWith("/api/live", undefined, {
+      DB: undefined as unknown as D1Database,
+      R2: undefined as unknown as R2Bucket,
+    });
+    expect(res.status).toBe(503);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(res.headers.get("x-robots-tag")).toBe("noindex");
+    const body = (await res.json()) as Record<string, unknown>;
+    expect(body).toMatchObject({
+      status: "down",
+      checks: { db: "error", r2: "error" },
     });
   });
 

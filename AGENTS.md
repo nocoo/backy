@@ -21,7 +21,7 @@ Docs: [README](README.md) · [Docs Index](docs/README.md) · [Dev Guide](docs/10
 - Testing & UI: Never `mock.module` D1/R2 modules (process-wide in Bun). Keep views thin, put logic in `packages/api/`, follow `system1-design-basalt`.
 - Static assets: Vite builds `apps/worker/static/` with `emptyOutDir`; preserve `.gitignore` restore (`apps/web` build script) and build SPA before deploy.
 - Release & CD: Prod deploys need authorization (`bun run release`); CD (`D1`–`D5` in [pipeline.yml](.github/workflows/pipeline.yml)) runs after `Z1: Gate`.
-- CD pipeline: Reuses `B1` `apps/worker/static/` without rebuilding, runs incremental D1 migrations, deploys Worker, and verifies `/api/live`.
+- CD pipeline: Reuses `B1` `apps/worker/static/` without rebuilding, runs incremental D1 migrations, deploys Worker, and verifies `/api/live`. For `/api/live` and monitoring setup, use `system1-live`.
 - CD exclusivity: Never run a parallel `bun run worker:deploy` racing CD; deploy creds differ from Access JWT creds ([docs/10](docs/10-development.md)).
 
 ## Quality Exceptions

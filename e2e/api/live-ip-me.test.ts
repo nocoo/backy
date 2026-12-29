@@ -14,17 +14,24 @@ describe("L2: API /api/live", () => {
   test("GET /api/live returns ok with dependencies up", async () => {
     const res = await fetch(url("/api/live"));
     expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("application/json; charset=utf-8");
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(res.headers.get("x-robots-tag")).toBe("noindex");
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
 
     const body = (await res.json()) as {
       status: string;
       version: string;
       uptime_s: number;
+      checks?: { db?: string; r2?: string };
       dependencies?: {
         d1?: { status: string };
         r2?: { status: string };
       };
     };
     expect(body.status).toBe("ok");
+    expect(body.checks?.db).toBe("ok");
+    expect(body.checks?.r2).toBe("ok");
     expect(body.dependencies?.d1?.status).toBe("up");
     expect(body.dependencies?.r2?.status).toBe("up");
     expect(typeof body.version).toBe("string");

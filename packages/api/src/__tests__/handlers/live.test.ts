@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "bun:test";
+import { beforeEach, describe, expect, spyOn, test } from "bun:test";
 import { makeMockCtx, makeMockD1, makeMockR2, makeMockInfo } from "../helpers";
 import { liveCheckHandler } from "../../handlers/live";
 
@@ -11,120 +11,167 @@ describe("live handler", () => {
     r2 = makeMockR2();
   });
 
-  test("returns 200 when both up", async () => {
-    const r = await liveCheckHandler(makeMockCtx({ db, r2 }));
-    expect(r.status).toBe(200);
-    // Tightened: pin the body shape, allowing only timestamp +
-    // dependency latency_ms to be flexible (timing-dependent). Catches
-    // a regression that drops version/uptime_s or relabels status.
-    expect(r.kind).toBe("json");
-    expect((r as { body: unknown }).body).toEqual({
-      status: "ok",
-      version: expect.any(String),
-      timestamp: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
-      uptime_s: expect.any(Number),
-      dependencies: {
-        d1: { status: "up", latency_ms: expect.any(Number) },
-        r2: { status: "up", latency_ms: expect.any(Number) },
-      },
-    });
-  });
-
-  test("returns 503 when D1 throws", async () => {
-    db = makeMockD1(async () => {
-      throw new Error("db down");
-    });
-
-    const r = await liveCheckHandler(makeMockCtx({ db, r2 }));
-    expect(r.status).toBe(503);
-    // Tightened: status='error' AND d1.status='down' AND r2.status='up'.
-    // Catches a regression that flips r2 to down too on a d1-only failure.
-    expect(r.kind).toBe("json");
-    expect(
-      (
-        r as {
-          body: {
-            status: string;
-            dependencies: { d1: { status: string }; r2: { status: string } };
-          };
-        }
-      ).body,
-    ).toMatchObject({
-      status: "error",
-      dependencies: {
-        d1: { status: "down" },
-        r2: { status: "up" },
-      },
-    });
-  });
-
-  test("returns 503 when R2 throws", async () => {
-    r2 = makeMockR2({
-      ping: async () => {
-        throw new Error("r2 down");
-      },
-    });
-
-    const r = await liveCheckHandler(makeMockCtx({ db, r2 }));
-    expect(r.status).toBe(503);
-  });
-
-  test("sanitizes 'ok' from error messages", async () => {
-    db = makeMockD1(async () => {
-      throw new Error("not ok message");
-    });
-
-    const r = await liveCheckHandler(makeMockCtx({ db, r2 }));
-    const body = r as {
-      body: { dependencies: { d1: { message?: string } } };
-    };
-    // Tightened: pin the exact sanitized message. sanitizeMessage()
-    // replaces every word-boundaried 'ok'/'OK' with '***', so 'not ok
-    // message' → 'not *** message'. A regression that drops the gi
-    // flag, replaces with a different mask, or skips the word-boundary
-    // would surface here.
-    expect(body.body.dependencies.d1.message).toBe("not *** message");
-  });
-
-  test("non-Error throw uses default message", async () => {
-    db = makeMockD1(async () => {
-      throw "raw"; // string — not an Error instance
-    });
-
-    const r = await liveCheckHandler(makeMockCtx({ db, r2 }));
-    expect(r.status).toBe(503);
-    // Tightened: pin that the d1.message default fires ("D1 unreachable")
-    // when the thrown value isn't an Error instance. Status alone could
-    // pass even if the handler crashed on the non-Error throw.
-    expect(r.kind).toBe("json");
-    if (r.kind === "json") {
-      const body = r.body as { dependencies: { d1: { message: string } } };
-      expect(body.dependencies.d1.message).toBe("D1 unreachable");
+  test("returns 200 with required headers and no success logs when healthy", async () => {
+    const logSpy = spyOn(console, "log").mockImplementation(() => {});
+    const infoSpy = spyOn(console, "info").mockImplementation(() => {});
+    try {
+      const r = await liveCheckHandler(makeMockCtx({ db, r2 }));
+      expect(r.status).toBe(200);
+      expect(r.kind).toBe("json");
+      expect(r.headers).toEqual({
+        "content-type": "application/json; charset=utf-8",
+        "cache-control": "no-store",
+        "x-content-type-options": "nosniff",
+        "x-robots-tag": "noindex",
+      });
+      expect((r as { body: unknown }).body).toEqual({
+        status: "ok",
+        version: expect.any(String),
+        timestamp: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
+        uptime_s: expect.any(Number),
+        checks: { db: "ok", r2: "ok" },
+        dependencies: {
+          d1: { status: "up", latency_ms: expect.any(Number) },
+          r2: { status: "up", latency_ms: 0 },
+        },
+      });
+      expect(logSpy).not.toHaveBeenCalled();
+      expect(infoSpy).not.toHaveBeenCalled();
+    } finally {
+      logSpy.mockRestore();
+      infoSpy.mockRestore();
     }
   });
 
-  test("non-Error R2 throw uses default 'R2 unreachable' message (covers ternary falsy branch)", async () => {
-    // Symmetric to the D1 non-Error test; covers line 50 of
-    // handlers/live.ts (the `: 'R2 unreachable'` fallback when the
-    // thrown value isn't an Error instance).
-    r2 = makeMockR2({
-      ping: async () => {
-        throw "raw"; // string — not an Error instance
-      },
-    });
-    const r = await liveCheckHandler(makeMockCtx({ db, r2 }));
-    expect(r.status).toBe(503);
-    expect(r.kind).toBe("json");
-    if (r.kind === "json") {
-      const body = r.body as { dependencies: { r2: { message: string } } };
-      expect(body.dependencies.r2.message).toBe("R2 unreachable");
+  test("returns 503 down without leaking raw error when D1 throws", async () => {
+    const errSpy = spyOn(console, "error").mockImplementation(() => {});
+    try {
+      db = makeMockD1(async () => {
+        throw new Error("secret db detail");
+      });
+
+      const r = await liveCheckHandler(makeMockCtx({ db, r2 }));
+      expect(r.status).toBe(503);
+      expect(r.kind).toBe("json");
+      const body = (r as { body: Record<string, unknown> }).body;
+      expect(body).toMatchObject({
+        status: "down",
+        checks: { db: "error", r2: "ok" },
+        dependencies: {
+          d1: { status: "down" },
+          r2: { status: "up" },
+        },
+      });
+      expect(JSON.stringify(body)).not.toContain("secret db detail");
+      expect(errSpy).toHaveBeenCalledWith("live_check_db_failed", "secret db detail");
+    } finally {
+      errSpy.mockRestore();
     }
   });
 
-  test("uptime_s falls back to 0 when uptimeSeconds returns null (covers ?? 0 branch)", async () => {
-    // Covers line 75 of handlers/live.ts: the `?? 0` fallback for
-    // the uptime field. Default makeMockInfo() returns 42, so the
-    // null path was previously unreached.
+  test("returns 503 when D1 binding is missing", async () => {
+    const errSpy = spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const ctx = makeMockCtx({ db, r2 });
+      const r = await liveCheckHandler({ ...ctx, db: undefined });
+      expect(r.status).toBe(503);
+      expect(r.kind).toBe("json");
+      expect((r as { body: unknown }).body).toMatchObject({
+        status: "down",
+        checks: { db: "error", r2: "ok" },
+        dependencies: {
+          d1: { status: "down", latency_ms: 0 },
+          r2: { status: "up", latency_ms: 0 },
+        },
+      });
+      expect(errSpy).toHaveBeenCalledWith("live_check_missing_binding", "DB");
+    } finally {
+      errSpy.mockRestore();
+    }
+  });
+
+  test("returns 503 when R2 binding is missing", async () => {
+    const errSpy = spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const ctx = makeMockCtx({ db, r2 });
+      const r = await liveCheckHandler({ ...ctx, r2: undefined });
+      expect(r.status).toBe(503);
+      expect(r.kind).toBe("json");
+      expect((r as { body: unknown }).body).toMatchObject({
+        status: "down",
+        checks: { db: "ok", r2: "error" },
+        dependencies: {
+          d1: { status: "up" },
+          r2: { status: "down", latency_ms: 0 },
+        },
+      });
+      expect(errSpy).toHaveBeenCalledWith("live_check_missing_binding", "R2");
+    } finally {
+      errSpy.mockRestore();
+    }
+  });
+
+  test("returns 503 when D1 returns unexpected result", async () => {
+    const errSpy = spyOn(console, "error").mockImplementation(() => {});
+    try {
+      db = makeMockD1(async () => ({ results: [{ ok: 0 }] }));
+      const r = await liveCheckHandler(makeMockCtx({ db, r2 }));
+      expect(r.status).toBe(503);
+      expect((r as { body: unknown }).body).toMatchObject({
+        status: "down",
+        checks: { db: "error", r2: "ok" },
+      });
+      expect(errSpy).toHaveBeenCalledWith("live_check_db_failed", "unexpected_result");
+    } finally {
+      errSpy.mockRestore();
+    }
+  });
+
+  test("returns 503 on non-Error D1 throw without leaking detail", async () => {
+    const errSpy = spyOn(console, "error").mockImplementation(() => {});
+    try {
+      db = makeMockD1(async () => {
+        throw "raw";
+      });
+
+      const r = await liveCheckHandler(makeMockCtx({ db, r2 }));
+      expect(r.status).toBe(503);
+      expect(r.kind).toBe("json");
+      expect(JSON.stringify((r as { body: unknown }).body)).not.toContain("raw");
+      expect(errSpy).toHaveBeenCalledWith("live_check_db_failed", "raw");
+    } finally {
+      errSpy.mockRestore();
+    }
+  });
+
+  test("returns 503 when D1 query exceeds shared deadline", async () => {
+    const errSpy = spyOn(console, "error").mockImplementation(() => {});
+    try {
+      db = makeMockD1(() => new Promise(() => {}));
+      const r = await liveCheckHandler(makeMockCtx({ db, r2 }), 20);
+      expect(r.status).toBe(503);
+      expect((r as { body: unknown }).body).toMatchObject({
+        status: "down",
+        checks: { db: "error", r2: "ok" },
+      });
+      expect(errSpy).toHaveBeenCalledWith("live_check_db_failed", "live_timeout");
+    } finally {
+      errSpy.mockRestore();
+    }
+  });
+
+  test("returns 503 immediately when deadline is non-positive", async () => {
+    const errSpy = spyOn(console, "error").mockImplementation(() => {});
+    try {
+      const r = await liveCheckHandler(makeMockCtx({ db, r2 }), 0);
+      expect(r.status).toBe(503);
+      expect(errSpy).toHaveBeenCalledWith("live_check_db_failed", "live_timeout");
+    } finally {
+      errSpy.mockRestore();
+    }
+  });
+
+  test("uptime_s falls back to 0 when uptimeSeconds returns null", async () => {
     const ctx = makeMockCtx({ db, r2, info: makeMockInfo(null) });
     const r = await liveCheckHandler(ctx);
     expect(r.kind).toBe("json");

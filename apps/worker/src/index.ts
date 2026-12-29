@@ -38,6 +38,7 @@ import { meRoutes } from "./routes/me";
 const app = new Hono<AppEnv>();
 
 app.use("*", secureHeaders());
+app.route("/api/live", liveRoutes);
 app.use("/api/*", accessAuth);
 app.use("/api/*", ctxMiddleware());
 
@@ -47,7 +48,6 @@ app.route("/api/backups", backupsRoutes);
 app.route("/api/cron", cronRoutes);
 app.route("/api/logs", logsRoutes);
 app.route("/api/stats", statsRoutes);
-app.route("/api/live", liveRoutes);
 app.route("/api/ip-info", ipInfoRoutes);
 app.route("/api/db", dbRoutes);
 app.route("/api/restore", restoreRoutes);
