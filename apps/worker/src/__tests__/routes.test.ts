@@ -16,7 +16,7 @@ describe("worker routes — happy paths via E2E_SKIP_AUTH", () => {
   test("GET /api/live returns 200 with required headers and checks", async () => {
     const res = await fetchWith("/api/live", undefined, {
       DB: fakeD1([{ ok: 1 }]) as unknown as D1Database,
-      NEXT_PUBLIC_APP_VERSION: "1.11.11",
+      NEXT_PUBLIC_APP_VERSION: "1.11.12",
     });
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toBe("application/json; charset=utf-8");
@@ -27,7 +27,7 @@ describe("worker routes — happy paths via E2E_SKIP_AUTH", () => {
     expect(body).toMatchObject({
       status: "ok",
       uptime_s: expect.any(Number),
-      version: "1.11.11",
+      version: "1.11.12",
       timestamp: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T/),
       checks: { db: "ok", r2: "ok" },
       dependencies: {

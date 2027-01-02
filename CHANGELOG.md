@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.12] - 2027-01-02
+
+### Changed
+
+- Upgrade `@nocoo/basalt` to `^3.10.5` and polish mobile Safari immersion & 6-zone layout (`viewport-fit=cover`, light/dark `theme-color`, L0 `html` background, CSS-first responsive `AppShell` + persistent `SidebarDrawer`, direct `ContentIsland`, `min-h-dvh`, `min-w-0` grid safety, horizontal table scroll containment, responsive `SegmentControl`, and mobile-bounded skeletons).
+- Bump toolchain and dependency versions (`cf` `1.4.0`, `vite` `8.4.6`, `@vitejs/plugin-react` `6.4.0`, `ws` `8.23.4`).
+
 ## [1.11.11] - 2026-12-29
 
 ### Changed
