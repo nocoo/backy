@@ -25,7 +25,7 @@ const legendItems = [
 export function CronActivityChart({ data }: { data: DailyCronStat[] }) {
   if (data.length === 0) {
     return (
-      <LayerCard>
+      <LayerCard className="min-w-0">
         <LayerCard.Header>
           <div>
             <LayerCard.Title>Cron Activity</LayerCard.Title>
@@ -56,7 +56,7 @@ export function CronActivityChart({ data }: { data: DailyCronStat[] }) {
   );
 
   return (
-    <LayerCard>
+    <LayerCard className="min-w-0">
       <LayerCard.Header>
         <div>
           <LayerCard.Title>Cron Activity</LayerCard.Title>
@@ -103,15 +103,15 @@ export function CronActivityChart({ data }: { data: DailyCronStat[] }) {
           </ResponsiveContainer>
         </ChartFrame>
         <div className="mt-basalt-layout grid grid-cols-3 gap-basalt-space-lg border-t border-basalt-border pt-basalt-layout text-basalt-xs">
-          <div className="text-center">
+          <div className="min-w-0 text-center">
             <div className="text-basalt-muted-foreground">Success</div>
             <div className="mt-basalt-space-sm font-medium">{totals.success}</div>
           </div>
-          <div className="text-center">
+          <div className="min-w-0 text-center">
             <div className="text-basalt-muted-foreground">Failed</div>
             <div className="mt-basalt-space-sm font-medium">{totals.failed}</div>
           </div>
-          <div className="text-center">
+          <div className="min-w-0 text-center">
             <div className="text-basalt-muted-foreground">Skipped</div>
             <div className="mt-basalt-space-sm font-medium">{totals.skipped}</div>
           </div>

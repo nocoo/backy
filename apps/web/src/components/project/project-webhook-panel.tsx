@@ -34,10 +34,10 @@ export function ProjectWebhookPanel({
   onShowPrompt,
 }: ProjectWebhookPanelProps) {
   return (
-    <div className="flex flex-col gap-basalt-layout-lg">
+    <div className="flex min-w-0 flex-col gap-basalt-layout-lg">
       <LayerCard>
         <LayerCard.Header>
-          <div>
+          <div className="min-w-0">
             <LayerCard.Title asChild>
               <h2>Webhook Integration</h2>
             </LayerCard.Title>
@@ -81,7 +81,7 @@ export function ProjectWebhookPanel({
                 {copied === "token" ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
               </Button>
             </div>
-            <div className="flex items-center gap-basalt-space-lg">
+            <div className="flex flex-wrap items-center gap-basalt-space-lg">
               <Button
                 variant="outline"
                 size="sm"
@@ -99,25 +99,23 @@ export function ProjectWebhookPanel({
 
       <LayerCard>
         <LayerCard.Header divided={Boolean(promptText)}>
-          <div className="flex w-full items-start justify-between gap-basalt-layout">
-            <div>
-              <LayerCard.Title asChild>
-                <h2>AI Agent Prompt</h2>
-              </LayerCard.Title>
-              <LayerCard.Description>
-                Copy this prompt into your AI agent&apos;s instructions.
-              </LayerCard.Description>
-            </div>
-            <Button
-              variant="outline"
-              size="sm"
-              icon={<Sparkles aria-hidden="true" />}
-              loading={promptLoading}
-              onClick={() => void onShowPrompt()}
-            >
-              {promptText ? "Refresh" : "Generate"}
-            </Button>
+          <div className="min-w-0">
+            <LayerCard.Title asChild>
+              <h2>AI Agent Prompt</h2>
+            </LayerCard.Title>
+            <LayerCard.Description>
+              Copy this prompt into your AI agent&apos;s instructions.
+            </LayerCard.Description>
           </div>
+          <Button
+            variant="outline"
+            size="sm"
+            icon={<Sparkles aria-hidden="true" />}
+            loading={promptLoading}
+            onClick={() => void onShowPrompt()}
+          >
+            {promptText ? "Refresh" : "Generate"}
+          </Button>
         </LayerCard.Header>
         {promptText ? (
           <CodeBlock attached copyable className="max-h-96">

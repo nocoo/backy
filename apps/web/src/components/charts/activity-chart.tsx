@@ -23,7 +23,7 @@ interface DailyBackup {
 export function DailyBackupsChart({ data }: { data: DailyBackup[] }) {
   if (data.length === 0) {
     return (
-      <LayerCard>
+      <LayerCard className="min-w-0">
         <LayerCard.Header>
           <div>
             <LayerCard.Title>Backup Activity</LayerCard.Title>
@@ -45,7 +45,7 @@ export function DailyBackupsChart({ data }: { data: DailyBackup[] }) {
   const totalBackups = data.reduce((sum, day) => sum + day.count, 0);
 
   return (
-    <LayerCard>
+    <LayerCard className="min-w-0">
       <LayerCard.Header>
         <div>
           <LayerCard.Title>Backup Activity</LayerCard.Title>

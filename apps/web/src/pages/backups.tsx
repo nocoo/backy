@@ -402,7 +402,11 @@ export function BackupsPage() {
       ) : data ? (
         <>
           <LayerCard padding="none">
-            <div data-basalt-table-container data-edge="attached">
+            <div
+              data-basalt-table-container
+              data-edge="attached"
+              className="min-w-0 overflow-x-auto overscroll-x-contain"
+            >
               <Table>
                 <TableHeader>
                   <TableRow>

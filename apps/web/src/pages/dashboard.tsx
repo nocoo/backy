@@ -108,11 +108,11 @@ export function DashboardPage() {
                     to={`/projects/${backup.project_id}`}
                     className="flex items-center justify-between gap-basalt-layout-sm rounded-basalt-md border border-basalt-border bg-basalt-card px-basalt-card py-basalt-card-sm transition-colors hover:bg-basalt-hover"
                   >
-                    <div className="flex min-w-0 items-center gap-basalt-layout-sm">
+                    <div className="flex min-w-0 flex-1 items-center gap-basalt-layout-sm">
                       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-basalt-md bg-basalt-primary/10 text-basalt-primary">
                         <Archive className="h-4 w-4" aria-hidden="true" />
                       </div>
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-basalt-space-lg">
                           <span className="truncate text-basalt-base font-medium text-basalt-foreground">
                             {backup.project_name}
@@ -149,10 +149,10 @@ function DashboardSkeleton() {
       </StatGrid>
       <div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-2">
         {Array.from({ length: 2 }).map((_, i) => (
-          <LayerCard key={i}>
+          <LayerCard key={i} className="min-w-0">
             <LayerCard.Body className="flex flex-col gap-basalt-space-lg">
-              <Skeleton className="h-4 w-32" />
-              <Skeleton className="h-3 w-48" />
+              <Skeleton className="h-4 w-full max-w-32" />
+              <Skeleton className="h-3 w-full max-w-48" />
               <Skeleton className="h-basalt-56 w-full" />
             </LayerCard.Body>
           </LayerCard>
@@ -160,10 +160,10 @@ function DashboardSkeleton() {
       </div>
       <div className="grid grid-cols-1 gap-basalt-layout lg:grid-cols-2">
         {Array.from({ length: 2 }).map((_, i) => (
-          <LayerCard key={i}>
+          <LayerCard key={i} className="min-w-0">
             <LayerCard.Body className="flex flex-col gap-basalt-space-lg">
-              <Skeleton className="h-4 w-32" />
-              <Skeleton className="h-3 w-48" />
+              <Skeleton className="h-4 w-full max-w-32" />
+              <Skeleton className="h-3 w-full max-w-48" />
               <Skeleton className="h-basalt-56 w-full" />
             </LayerCard.Body>
           </LayerCard>
@@ -180,11 +180,11 @@ function DashboardSkeleton() {
               className="flex items-center gap-basalt-layout-sm rounded-basalt-md border border-basalt-border bg-basalt-card px-basalt-card py-basalt-card-sm"
             >
               <Skeleton className="h-8 w-8 shrink-0" />
-              <div className="flex flex-1 flex-col gap-basalt-space-sm">
-                <Skeleton className="h-4 w-32" />
-                <Skeleton className="h-3 w-24" />
+              <div className="flex min-w-0 flex-1 flex-col gap-basalt-space-sm">
+                <Skeleton className="h-4 w-full max-w-32" />
+                <Skeleton className="h-3 w-full max-w-24" />
               </div>
-              <Skeleton className="h-3 w-12" />
+              <Skeleton className="h-3 w-12 shrink-0" />
             </div>
           ))}
         </LayerCard.Body>

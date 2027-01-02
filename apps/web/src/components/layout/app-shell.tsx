@@ -9,7 +9,6 @@ import {
 import { ContentIsland, SidebarDrawer, SidebarProvider } from "@nocoo/basalt/components/sidebar";
 import { ThemeToggle } from "@nocoo/basalt/components/theme-toggle";
 import { Sidebar } from "./sidebar";
-import { useIsMobile } from "@/hooks/use-mobile";
 
 function pageChrome(pathname: string): {
   title: string;
@@ -35,7 +34,6 @@ function pageChrome(pathname: string): {
 export function AppShell({ children }: { children: ReactNode }) {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const isMobile = useIsMobile();
   const { pathname } = useLocation();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const chrome = pageChrome(pathname);
@@ -46,22 +44,33 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <SidebarProvider collapsed={collapsed} onCollapsedChange={setCollapsed}>
-      <BasaltAppShell layout="responsive">
+      <BasaltAppShell>
         <AppSkipLink>Skip to content</AppSkipLink>
-        {!isMobile ? <Sidebar /> : null}
+        <div className="hidden md:flex">
+          <Sidebar />
+        </div>
+        <SidebarDrawer
+          id="backy-navigation"
+          open={mobileOpen}
+          onOpenChange={setMobileOpen}
+          returnFocusRef={triggerRef}
+          title="Navigation"
+        >
+          <Sidebar onDismiss={() => setMobileOpen(false)} resizable={false} />
+        </SidebarDrawer>
         <AppMain>
           <AppHeader
             title={chrome.title}
             titleAs="span"
             breadcrumbs={chrome.breadcrumbs}
             leading={
-              isMobile ? (
-                <AppHeaderMenuButton
-                  ref={triggerRef}
-                  onClick={() => setMobileOpen(true)}
-                  aria-controls="backy-navigation"
-                />
-              ) : undefined
+              <AppHeaderMenuButton
+                ref={triggerRef}
+                className="md:hidden"
+                aria-expanded={mobileOpen}
+                aria-controls="backy-navigation"
+                onClick={() => setMobileOpen(true)}
+              />
             }
             actions={
               <>
@@ -70,20 +79,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               </>
             }
           />
-          <div className="flex min-h-0 flex-1 flex-col md:px-basalt-layout-sm md:pb-basalt-layout-sm">
-            <ContentIsland>{children}</ContentIsland>
-          </div>
+          <ContentIsland>{children}</ContentIsland>
         </AppMain>
-        {isMobile ? (
-          <SidebarDrawer
-            id="backy-navigation"
-            open={mobileOpen}
-            onOpenChange={setMobileOpen}
-            returnFocusRef={triggerRef}
-          >
-            <Sidebar onDismiss={() => setMobileOpen(false)} resizable={false} />
-          </SidebarDrawer>
-        ) : null}
       </BasaltAppShell>
     </SidebarProvider>
   );

@@ -2,7 +2,9 @@
 <html lang="en" suppressHydrationWarning>
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f2" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131313" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -18,10 +20,11 @@
       (() => {
         try {
           const s = localStorage.getItem("theme");
-          const d = window.matchMedia("(prefers-color-scheme:dark)").matches;
-          if (s === "dark" || (s !== "light" && d)) {
-            document.documentElement.classList.add("dark");
-          }
+          const d = window.matchMedia("(prefers-color-scheme: dark)").matches;
+          const isDark = s === "dark" || (s !== "light" && d);
+          document.documentElement.classList.toggle("dark", isDark);
+          document.documentElement.classList.toggle("light", !isDark);
+          document.documentElement.dataset.mode = isDark ? "dark" : "light";
         } catch {
           // theme bootstrap must not block paint
         }

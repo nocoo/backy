@@ -95,7 +95,7 @@ export function ProjectNewPage() {
 
           {error && <p className="text-basalt-sm text-basalt-danger">{error}</p>}
 
-          <div className="flex items-center gap-basalt-layout-sm pt-basalt-space-sm">
+          <div className="flex flex-wrap items-center gap-basalt-layout-sm pt-basalt-space-sm">
             <Button type="submit" loading={saving} disabled={!name.trim()}>
               Create Project
             </Button>

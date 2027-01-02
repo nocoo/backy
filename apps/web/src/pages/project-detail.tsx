@@ -442,7 +442,7 @@ export function ProjectDetailPage() {
           tone="info"
           description="You have unsaved changes."
           action={
-            <div className="flex items-center gap-basalt-space-lg">
+            <div className="flex flex-wrap items-center gap-basalt-space-lg">
               <Button
                 size="sm"
                 variant="outline"
@@ -477,7 +477,7 @@ export function ProjectDetailPage() {
       )}
 
       <div className="grid grid-cols-1 gap-basalt-layout-lg lg:grid-cols-2">
-        <div className="flex flex-col gap-basalt-layout-lg">
+        <div className="flex min-w-0 flex-col gap-basalt-layout-lg">
           <LayerCard>
             <LayerCard.Header>
               <div>
@@ -606,15 +606,27 @@ export function ProjectDetailPage() {
                 <>
                   <div className="flex flex-col gap-basalt-space-lg">
                     <Label>Interval</Label>
-                    <SegmentControl
-                      appearance="surface"
-                      fullWidth
-                      aria-label="Auto backup interval"
-                      value={String(autoBackupInterval)}
-                      onValueChange={(v) => setAutoBackupInterval(Number(v))}
-                      disabled={saving}
-                      options={AUTO_BACKUP_INTERVAL_OPTIONS}
-                    />
+                    <div className="min-[380px]:hidden">
+                      <SegmentControl
+                        appearance="surface"
+                        aria-label="Auto backup interval"
+                        value={String(autoBackupInterval)}
+                        onValueChange={(v) => setAutoBackupInterval(Number(v))}
+                        disabled={saving}
+                        options={AUTO_BACKUP_INTERVAL_OPTIONS}
+                      />
+                    </div>
+                    <div className="hidden min-[380px]:block">
+                      <SegmentControl
+                        appearance="surface"
+                        fullWidth
+                        aria-label="Auto backup interval"
+                        value={String(autoBackupInterval)}
+                        onValueChange={(v) => setAutoBackupInterval(Number(v))}
+                        disabled={saving}
+                        options={AUTO_BACKUP_INTERVAL_OPTIONS}
+                      />
+                    </div>
                   </div>
 
                   <div className="flex flex-col gap-basalt-space-lg">
@@ -675,7 +687,7 @@ export function ProjectDetailPage() {
               project.auto_backup_webhook &&
               !dirty && (
                 <LayerCard.Well>
-                  <div className="flex items-center justify-between gap-basalt-layout-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-basalt-layout-sm">
                     <div className="min-w-0 flex-1">
                       <p className="text-basalt-base font-medium text-basalt-foreground">
                         Test Trigger
@@ -781,12 +793,12 @@ export function ProjectDetailPage() {
 function ProjectDetailSkeleton() {
   return (
     <div className="flex flex-col gap-basalt-layout-lg">
-      <div className="flex items-center justify-between gap-basalt-layout">
-        <div className="flex flex-col gap-basalt-space-lg">
+      <div className="flex flex-wrap items-center justify-between gap-basalt-layout">
+        <div className="flex min-w-0 flex-col gap-basalt-space-lg">
           <Skeleton className="h-6 w-40" />
-          <Skeleton className="h-4 w-72" />
+          <Skeleton className="h-4 w-full max-w-72" />
         </div>
-        <div className="flex items-center gap-basalt-layout">
+        <div className="flex flex-wrap items-center gap-basalt-layout">
           <Skeleton className="h-3 w-24" />
           <Skeleton className="h-3 w-24" />
           <Skeleton className="h-3 w-32" />
@@ -794,12 +806,12 @@ function ProjectDetailSkeleton() {
       </div>
 
       <div className="grid grid-cols-1 gap-basalt-layout-lg lg:grid-cols-2">
-        <div className="flex flex-col gap-basalt-layout-lg">
+        <div className="flex min-w-0 flex-col gap-basalt-layout-lg">
           <LayerCard>
             <LayerCard.Body className="flex flex-col gap-basalt-layout">
               <div className="flex flex-col gap-basalt-space-sm">
                 <Skeleton className="h-5 w-24" />
-                <Skeleton className="h-3 w-64" />
+                <Skeleton className="h-3 w-full max-w-64" />
               </div>
               <div className="flex flex-col gap-basalt-space-lg">
                 <Skeleton className="h-3 w-12" />
@@ -816,7 +828,7 @@ function ProjectDetailSkeleton() {
               <div className="flex flex-col gap-basalt-space-lg">
                 <Skeleton className="h-3 w-36" />
                 <Skeleton className="h-14 w-full" />
-                <Skeleton className="h-3 w-80" />
+                <Skeleton className="h-3 w-full max-w-80" />
               </div>
             </LayerCard.Body>
           </LayerCard>
@@ -828,7 +840,7 @@ function ProjectDetailSkeleton() {
                   <Skeleton className="h-4 w-4" />
                   <Skeleton className="h-5 w-24" />
                 </div>
-                <Skeleton className="h-3 w-72" />
+                <Skeleton className="h-3 w-full max-w-72" />
               </div>
               <div className="flex items-center justify-between">
                 <Skeleton className="h-4 w-36" />
@@ -838,11 +850,11 @@ function ProjectDetailSkeleton() {
           </LayerCard>
         </div>
 
-        <LayerCard>
+        <LayerCard className="min-w-0">
           <LayerCard.Body className="flex flex-col gap-basalt-layout">
             <div className="flex flex-col gap-basalt-space-sm">
               <Skeleton className="h-5 w-32" />
-              <Skeleton className="h-3 w-64" />
+              <Skeleton className="h-3 w-full max-w-64" />
             </div>
             <div className="flex flex-col gap-basalt-space-lg">
               <Skeleton className="h-3 w-20" />
@@ -851,9 +863,9 @@ function ProjectDetailSkeleton() {
             <div className="flex flex-col gap-basalt-space-lg">
               <Skeleton className="h-3 w-28" />
               <Skeleton className="h-9 w-full" />
-              <Skeleton className="h-3 w-56" />
+              <Skeleton className="h-3 w-full max-w-56" />
             </div>
-            <div className="flex gap-basalt-space-lg">
+            <div className="flex flex-wrap gap-basalt-space-lg">
               <Skeleton className="h-8 w-32" />
               <Skeleton className="h-8 w-32" />
             </div>
@@ -865,26 +877,26 @@ function ProjectDetailSkeleton() {
         <LayerCard.Header>
           <div className="flex flex-col gap-basalt-space-sm">
             <Skeleton className="h-5 w-32" />
-            <Skeleton className="h-3 w-48" />
+            <Skeleton className="h-3 w-full max-w-48" />
           </div>
         </LayerCard.Header>
         <LayerCard.Body className="flex flex-col gap-basalt-space-lg">
           {Array.from({ length: 3 }).map((_, i) => (
             <div
               key={i}
-              className="flex items-center justify-between rounded-basalt-md border border-basalt-border bg-basalt-card px-basalt-card py-basalt-card-sm"
+              className="flex items-center justify-between gap-basalt-space-lg rounded-basalt-md border border-basalt-border bg-basalt-card px-basalt-card py-basalt-card-sm"
             >
-              <div className="flex items-center gap-basalt-layout-sm">
-                <Skeleton className="h-8 w-8" />
-                <div className="flex flex-col gap-basalt-space-sm">
-                  <div className="flex items-center gap-basalt-space-lg">
+              <div className="flex min-w-0 flex-1 items-center gap-basalt-layout-sm">
+                <Skeleton className="h-8 w-8 shrink-0" />
+                <div className="flex min-w-0 flex-1 flex-col gap-basalt-space-sm">
+                  <div className="flex flex-wrap items-center gap-basalt-space-lg">
                     <Skeleton className="h-4 w-24" />
                     <Skeleton className="h-5 w-12 rounded-basalt-full" />
                   </div>
-                  <Skeleton className="h-3 w-32" />
+                  <Skeleton className="h-3 w-full max-w-32" />
                 </div>
               </div>
-              <Skeleton className="h-3 w-16" />
+              <Skeleton className="h-3 w-16 shrink-0" />
             </div>
           ))}
         </LayerCard.Body>
@@ -894,7 +906,7 @@ function ProjectDetailSkeleton() {
         <LayerCard.Body className="flex flex-col gap-basalt-layout">
           <div className="flex flex-col gap-basalt-space-sm">
             <Skeleton className="h-5 w-28" />
-            <Skeleton className="h-3 w-80" />
+            <Skeleton className="h-3 w-full max-w-80" />
           </div>
           <Skeleton className="h-8 w-32" />
         </LayerCard.Body>

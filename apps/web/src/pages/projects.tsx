@@ -214,9 +214,9 @@ function ProjectCard({
     <LayerCard asChild>
       <Link
         to={`/projects/${project.id}`}
-        className="group flex items-center justify-between gap-basalt-layout transition-colors hover:bg-basalt-hover"
+        className="group flex min-w-0 items-center justify-between gap-basalt-layout transition-colors hover:bg-basalt-hover"
       >
-        <div className="flex min-w-0 items-center gap-basalt-layout-sm">
+        <div className="flex min-w-0 flex-1 items-center gap-basalt-layout-sm">
           {categoryColor ? (
             <div
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-basalt-md"
@@ -232,7 +232,7 @@ function ProjectCard({
               <FolderKanban className="h-4 w-4" aria-hidden="true" />
             </div>
           )}
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <p className="truncate text-basalt-base font-medium text-basalt-foreground">
               {project.name}
             </p>
@@ -263,13 +263,13 @@ function ProjectsListSkeleton() {
           </div>
           <div className="grid grid-cols-1 gap-basalt-space-lg">
             {Array.from({ length: groupIdx === 0 ? 3 : 2 }).map((_, cardIdx) => (
-              <LayerCard key={cardIdx}>
+              <LayerCard key={cardIdx} className="min-w-0">
                 <div className="flex items-center justify-between gap-basalt-layout">
-                  <div className="flex min-w-0 items-center gap-basalt-layout-sm">
+                  <div className="flex min-w-0 flex-1 items-center gap-basalt-layout-sm">
                     <Skeleton className="h-9 w-9 shrink-0" />
-                    <div className="flex min-w-0 flex-col gap-basalt-space-sm">
-                      <Skeleton className="h-4 w-32" />
-                      <Skeleton className="h-3 w-48" />
+                    <div className="flex min-w-0 flex-1 flex-col gap-basalt-space-sm">
+                      <Skeleton className="h-4 w-full max-w-32" />
+                      <Skeleton className="h-3 w-full max-w-48" />
                     </div>
                   </div>
                   <Skeleton className="h-3 w-20 shrink-0" />
