@@ -58,7 +58,7 @@ function ProjectChart({
 }) {
   if (data.length === 0) {
     return (
-      <LayerCard>
+      <LayerCard className="min-w-0">
         <LayerCard.Header>
           <div>
             <LayerCard.Title>{title}</LayerCard.Title>
@@ -72,7 +72,7 @@ function ProjectChart({
 
   const chartData = data.map((item) => ({ ...item, name: truncateProjectName(item.project_name) }));
   return (
-    <LayerCard>
+    <LayerCard className="min-w-0">
       <LayerCard.Header>
         <div>
           <LayerCard.Title>{title}</LayerCard.Title>

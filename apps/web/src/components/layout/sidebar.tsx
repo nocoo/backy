@@ -114,7 +114,7 @@ export function Sidebar({
                 key={item.href}
                 href={item.href}
                 active={isActiveRoute(pathname, item.href)}
-                icon={<item.icon className="h-4 w-4" strokeWidth={1.5} aria-hidden="true" />}
+                icon={<item.icon aria-hidden="true" />}
                 label={item.label}
               />
             ))}

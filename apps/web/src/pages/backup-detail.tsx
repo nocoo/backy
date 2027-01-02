@@ -332,9 +332,9 @@ export function BackupDetailPage() {
       />
 
       <div className="grid grid-cols-1 gap-basalt-layout-lg lg:grid-cols-12">
-        <div className="flex flex-col gap-basalt-layout-lg lg:col-span-8">
+        <div className="flex min-w-0 flex-col gap-basalt-layout-lg lg:col-span-8">
           <section className="flex flex-col gap-basalt-layout-sm">
-            <div className="flex items-center justify-between gap-basalt-layout">
+            <div className="flex flex-wrap items-center justify-between gap-basalt-layout-sm">
               <h2 className="text-basalt-lg font-semibold text-basalt-foreground">JSON Preview</h2>
               {canExtract && (
                 <Button
@@ -384,7 +384,7 @@ export function BackupDetailPage() {
           </section>
 
           <section className="flex flex-col gap-basalt-layout-sm">
-            <div className="flex items-center justify-between gap-basalt-layout">
+            <div className="flex flex-wrap items-center justify-between gap-basalt-layout-sm">
               <h2 className="text-basalt-lg font-semibold text-basalt-foreground">Restore URL</h2>
               <Button
                 variant="outline"
@@ -421,7 +421,7 @@ export function BackupDetailPage() {
           </section>
         </div>
 
-        <div className="flex flex-col gap-basalt-layout lg:col-span-4">
+        <div className="flex min-w-0 flex-col gap-basalt-layout lg:col-span-4">
           <h2 className="text-basalt-lg font-semibold text-basalt-foreground">Details</h2>
           <MetadataItem
             icon={<FolderOpen className="h-4 w-4" aria-hidden="true" />}
@@ -532,8 +532,8 @@ export function BackupDetailPage() {
         </div>
       </div>
 
-      <section className="flex items-center gap-basalt-layout text-basalt-sm text-basalt-muted-foreground">
-        <span className="font-mono">{backup.id}</span>
+      <section className="flex flex-wrap items-center gap-x-basalt-layout gap-y-basalt-space-sm text-basalt-sm text-basalt-muted-foreground">
+        <span className="break-all font-mono">{backup.id}</span>
         <span>Updated {formatDate(backup.updated_at)}</span>
       </section>
     </div>
@@ -577,24 +577,24 @@ function MetadataItem({
 function BackupDetailSkeleton() {
   return (
     <div className="flex flex-col gap-basalt-layout-lg">
-      <div className="flex items-start justify-between gap-basalt-layout">
-        <div className="flex items-center gap-basalt-layout-sm">
+      <div className="flex flex-wrap items-start justify-between gap-basalt-layout">
+        <div className="flex min-w-0 flex-wrap items-center gap-basalt-layout-sm">
           <Skeleton className="h-8 w-20" />
           <div className="flex items-center gap-basalt-space-lg">
             <Skeleton className="h-5 w-5" />
             <Skeleton className="h-6 w-40" />
           </div>
         </div>
-        <div className="flex items-center gap-basalt-space-lg">
+        <div className="flex flex-wrap items-center gap-basalt-space-lg">
           <Skeleton className="h-8 w-28" />
           <Skeleton className="h-8 w-20" />
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-basalt-layout-lg lg:grid-cols-12">
-        <div className="flex flex-col gap-basalt-layout-lg lg:col-span-8">
+        <div className="flex min-w-0 flex-col gap-basalt-layout-lg lg:col-span-8">
           <section className="flex flex-col gap-basalt-layout-sm">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-basalt-space-lg">
               <Skeleton className="h-5 w-28" />
               <Skeleton className="h-8 w-40" />
             </div>
@@ -604,20 +604,20 @@ function BackupDetailSkeleton() {
           </section>
 
           <section className="flex flex-col gap-basalt-layout-sm">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-basalt-space-lg">
               <Skeleton className="h-5 w-24" />
               <Skeleton className="h-8 w-40" />
             </div>
             <LayerCard>
               <div className="flex flex-col items-center gap-basalt-space-lg py-basalt-layout">
                 <Skeleton className="h-8 w-8" />
-                <Skeleton className="h-4 w-56" />
+                <Skeleton className="h-4 w-full max-w-56" />
               </div>
             </LayerCard>
           </section>
         </div>
 
-        <div className="flex flex-col gap-basalt-layout lg:col-span-4">
+        <div className="flex min-w-0 flex-col gap-basalt-layout lg:col-span-4">
           <Skeleton className="h-5 w-16" />
           {Array.from({ length: 4 }).map((_, i) => (
             <LayerCard key={i} padding="sm">
@@ -626,7 +626,7 @@ function BackupDetailSkeleton() {
                   <Skeleton className="h-4 w-4" />
                   <Skeleton className="h-3 w-16" />
                 </div>
-                <Skeleton className="h-4 w-32" />
+                <Skeleton className="h-4 w-full max-w-32" />
               </div>
             </LayerCard>
           ))}
@@ -637,16 +637,16 @@ function BackupDetailSkeleton() {
                 <Skeleton className="h-3 w-10" />
                 <Skeleton className="h-5 w-12 rounded-basalt-full" />
               </div>
-              <div className="flex items-center gap-basalt-space-sm">
-                <Skeleton className="h-3 w-8" />
-                <Skeleton className="h-3 w-48" />
+              <div className="flex min-w-0 items-center gap-basalt-space-sm">
+                <Skeleton className="h-3 w-8 shrink-0" />
+                <Skeleton className="h-3 w-full max-w-48" />
               </div>
             </div>
           </LayerCard>
         </div>
       </div>
 
-      <div className="flex items-center gap-basalt-layout">
+      <div className="flex flex-wrap items-center gap-basalt-layout">
         <Skeleton className="h-3 w-40" />
         <Skeleton className="h-3 w-32" />
       </div>

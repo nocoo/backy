@@ -116,10 +116,10 @@ function StatusBadge({ status }: { status: CronLogEntry["status"] }) {
 
 function CronLogDetail({ log }: { log: CronLogEntry }) {
   return (
-    <div className="bg-basalt-card p-basalt-card text-basalt-base">
+    <div className="w-0 min-w-full bg-basalt-card p-basalt-card text-basalt-base">
       <div className="grid grid-cols-1 gap-basalt-layout-sm md:grid-cols-2">
         {log.response_code !== null && (
-          <div>
+          <div className="min-w-0">
             <span className="mb-basalt-space-sm block text-basalt-sm text-basalt-muted-foreground">
               Response Code
             </span>
@@ -130,7 +130,7 @@ function CronLogDetail({ log }: { log: CronLogEntry }) {
         )}
 
         {log.duration_ms !== null && (
-          <div>
+          <div className="min-w-0">
             <span className="mb-basalt-space-sm block text-basalt-sm text-basalt-muted-foreground">
               Duration
             </span>
@@ -141,7 +141,7 @@ function CronLogDetail({ log }: { log: CronLogEntry }) {
         )}
 
         {log.error && (
-          <div className="md:col-span-2">
+          <div className="min-w-0 md:col-span-2">
             <span className="mb-basalt-space-sm block text-basalt-sm text-basalt-muted-foreground">
               Error
             </span>
@@ -149,18 +149,20 @@ function CronLogDetail({ log }: { log: CronLogEntry }) {
           </div>
         )}
 
-        <div>
+        <div className="min-w-0">
           <span className="mb-basalt-space-sm block text-basalt-sm text-basalt-muted-foreground">
             Log ID
           </span>
-          <span className="font-mono text-basalt-sm text-basalt-muted-foreground">{log.id}</span>
+          <span className="break-all font-mono text-basalt-sm text-basalt-muted-foreground">
+            {log.id}
+          </span>
         </div>
 
-        <div>
+        <div className="min-w-0">
           <span className="mb-basalt-space-sm block text-basalt-sm text-basalt-muted-foreground">
             Project ID
           </span>
-          <span className="font-mono text-basalt-sm text-basalt-muted-foreground">
+          <span className="break-all font-mono text-basalt-sm text-basalt-muted-foreground">
             {log.project_id}
           </span>
         </div>
@@ -359,7 +361,11 @@ export function CronLogsPage() {
       ) : data ? (
         <>
           <LayerCard padding="none">
-            <div data-basalt-table-container data-edge="attached">
+            <div
+              data-basalt-table-container
+              data-edge="attached"
+              className="min-w-0 overflow-x-auto overscroll-x-contain"
+            >
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -523,7 +529,7 @@ function CronLogsListSkeleton() {
                   <Skeleton className="h-4 w-28" />
                   <Skeleton className="h-5 w-16 rounded-basalt-full md:hidden" />
                 </div>
-                <div className="flex items-center gap-basalt-layout-sm md:hidden">
+                <div className="flex flex-wrap items-center gap-basalt-layout-sm md:hidden">
                   <Skeleton className="h-3 w-12" />
                   <Skeleton className="h-3 w-14" />
                   <Skeleton className="h-3 w-24" />

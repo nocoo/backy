@@ -166,9 +166,9 @@ function LogDetail({ log }: { log: WebhookLogEntry }) {
   const isp = ipInfo?.location?.isp && ipInfo.location.isp !== "0" ? ipInfo.location.isp : null;
 
   return (
-    <div className="bg-basalt-card p-basalt-card text-basalt-base">
+    <div className="w-0 min-w-full bg-basalt-card p-basalt-card text-basalt-base">
       <div className="grid grid-cols-1 gap-basalt-layout-sm md:grid-cols-2">
-        <div>
+        <div className="min-w-0">
           <span className="mb-basalt-space-sm block text-basalt-sm text-basalt-muted-foreground">
             Client IP
           </span>
@@ -207,7 +207,7 @@ function LogDetail({ log }: { log: WebhookLogEntry }) {
           )}
         </div>
 
-        <div>
+        <div className="min-w-0">
           <span className="mb-basalt-space-sm block text-basalt-sm text-basalt-muted-foreground">
             User Agent
           </span>
@@ -216,24 +216,28 @@ function LogDetail({ log }: { log: WebhookLogEntry }) {
           </span>
         </div>
 
-        <div>
+        <div className="min-w-0">
           <span className="mb-basalt-space-sm block text-basalt-sm text-basalt-muted-foreground">
             Path
           </span>
-          <span className="font-mono text-basalt-sm text-basalt-foreground">{log.path}</span>
+          <span className="break-all font-mono text-basalt-sm text-basalt-foreground">
+            {log.path}
+          </span>
         </div>
 
         {log.error_message && (
-          <div>
+          <div className="min-w-0">
             <span className="mb-basalt-space-sm block text-basalt-sm text-basalt-muted-foreground">
               Error
             </span>
-            <span className="text-basalt-sm text-basalt-danger">{log.error_message}</span>
+            <span className="break-words text-basalt-sm text-basalt-danger">
+              {log.error_message}
+            </span>
           </div>
         )}
 
         {log.metadata && (
-          <div className="md:col-span-2">
+          <div className="min-w-0 md:col-span-2">
             <span className="mb-basalt-space-sm block text-basalt-sm text-basalt-muted-foreground">
               Metadata
             </span>
@@ -241,19 +245,21 @@ function LogDetail({ log }: { log: WebhookLogEntry }) {
           </div>
         )}
 
-        <div>
+        <div className="min-w-0">
           <span className="mb-basalt-space-sm block text-basalt-sm text-basalt-muted-foreground">
             Log ID
           </span>
-          <span className="font-mono text-basalt-sm text-basalt-muted-foreground">{log.id}</span>
+          <span className="break-all font-mono text-basalt-sm text-basalt-muted-foreground">
+            {log.id}
+          </span>
         </div>
 
         {log.project_id && (
-          <div>
+          <div className="min-w-0">
             <span className="mb-basalt-space-sm block text-basalt-sm text-basalt-muted-foreground">
               Project ID
             </span>
-            <span className="font-mono text-basalt-sm text-basalt-muted-foreground">
+            <span className="break-all font-mono text-basalt-sm text-basalt-muted-foreground">
               {log.project_id}
             </span>
           </div>
@@ -490,7 +496,11 @@ export function LogsPage() {
       ) : data ? (
         <>
           <LayerCard padding="none">
-            <div data-basalt-table-container data-edge="attached">
+            <div
+              data-basalt-table-container
+              data-edge="attached"
+              className="min-w-0 overflow-x-auto overscroll-x-contain"
+            >
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -553,7 +563,7 @@ export function LogsPage() {
                           </TableCell>
                           <TableCell>
                             <div className="min-w-0">
-                              <div className="truncate font-medium text-basalt-foreground">
+                              <div className="max-w-36 truncate font-medium text-basalt-foreground sm:max-w-none">
                                 {log.project_name ?? "Unknown"}
                               </div>
                               {log.error_code && (
@@ -636,7 +646,7 @@ function LogsListSkeleton() {
                   <Skeleton className="h-5 w-12 rounded-basalt-full" />
                   <Skeleton className="h-5 w-16 rounded-basalt-full" />
                 </div>
-                <div className="flex items-center gap-basalt-layout-sm">
+                <div className="flex flex-wrap items-center gap-basalt-layout-sm">
                   <Skeleton className="h-3 w-24" />
                   <Skeleton className="h-3 w-32" />
                 </div>
